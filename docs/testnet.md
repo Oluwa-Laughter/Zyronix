@@ -6,7 +6,7 @@ Use a funded Testnet account for the demonstration. A Stellar CLI Testnet identi
 
 ```sh
 stellar keys generate zyronix-testnet --network testnet --fund
-export ZYRONIX_SOURCE_SECRET="$(stellar keys show zyronix-testnet)"
+export ZYRONIX_SOURCE_SECRET="$(stellar keys secret zyronix-testnet)"
 ./scripts/testnet-demo.sh
 unset ZYRONIX_SOURCE_SECRET
 ```
