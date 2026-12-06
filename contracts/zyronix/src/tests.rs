@@ -2,13 +2,51 @@ extern crate std;
 
 use rand::{rngs::StdRng, SeedableRng};
 use soroban_sdk::{
-    testutils::{Address as _, Ledger as _},
-    vec, Address, BytesN, Env, U256,
+    symbol_short,
+    testutils::{Address as _, EnvTestConfig, Ledger as _, MockAuth, MockAuthInvoke},
+    vec, Address, BytesN, Env, IntoVal, U256,
 };
 use std::sync::OnceLock;
 use zyronix_prover::{commitments, parse_field, prove, setup, verifying_key, Row, Witness};
 
 use super::*;
+
+#[contract]
+struct Agent;
+
+#[contractimpl]
+impl Agent {
+    pub fn __constructor(env: Env, owner: Address) {
+        env.storage()
+            .instance()
+            .set(&symbol_short!("owner"), &owner);
+    }
+
+    pub fn submit(
+        env: Env,
+        verifier: Address,
+        profile: BytesN<32>,
+        score: u32,
+        evidence: U256,
+        nonce: BytesN<32>,
+        proof: Proof,
+    ) -> BytesN<32> {
+        let owner: Address = env
+            .storage()
+            .instance()
+            .get(&symbol_short!("owner"))
+            .unwrap();
+        owner.require_auth();
+        ZyronixClient::new(&env, &verifier).certify(
+            &profile,
+            &env.current_contract_address(),
+            &score,
+            &evidence,
+            &nonce,
+            &proof,
+        )
+    }
+}
 
 fn bytes<const N: usize>(env: &Env, value: &str) -> BytesN<N> {
     let mut result = [0; N];
@@ -74,13 +112,16 @@ fn key(env: &Env, vk: &zyronix_prover::VerifyingKey) -> VerifyingKey {
 
 #[test]
 fn genuine_proof_lifecycle_and_rejections() {
-    let env = Env::default();
+    let mut env = Env::default();
+    env.set_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    });
     env.cost_estimate().budget().reset_unlimited();
     env.mock_all_auths();
     env.ledger().set_sequence_number(100);
     let admin = Address::generate(&env);
     let owner = Address::generate(&env);
-    let subject = Address::generate(&env);
+    let subject = env.register(Agent, (&owner,));
     let other = Address::generate(&env);
     let contract = env.register(Zyronix, (&admin,));
     let client = ZyronixClient::new(&env, &contract);
@@ -179,7 +220,24 @@ fn genuine_proof_lifecycle_and_rejections() {
         .try_certify(&profile_id, &subject, &4, &evidence, &nonce, &malformed)
         .is_err());
 
-    let certificate = client.certify(&profile_id, &subject, &4, &evidence, &nonce, &proof);
+    env.mock_auths(&[]);
+    assert!(client
+        .try_certify(&profile_id, &subject, &4, &evidence, &nonce, &proof)
+        .is_err());
+    let agent = AgentClient::new(&env, &subject);
+    let args = (&contract, &profile_id, 4u32, &evidence, &nonce, &proof).into_val(&env);
+    let certificate = agent
+        .mock_auths(&[MockAuth {
+            address: &owner,
+            invoke: &MockAuthInvoke {
+                contract: &subject,
+                fn_name: "submit",
+                args,
+                sub_invokes: &[],
+            },
+        }])
+        .submit(&contract, &profile_id, &4, &evidence, &nonce, &proof);
+    env.mock_all_auths();
     assert_eq!(
         client.try_certify(&profile_id, &subject, &4, &evidence, &nonce, &proof),
         Err(Ok(Error::Duplicate))
@@ -222,7 +280,10 @@ fn genuine_proof_lifecycle_and_rejections() {
 
 #[test]
 fn writes_reject_missing_authorization() {
-    let env = Env::default();
+    let mut env = Env::default();
+    env.set_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    });
     env.mock_all_auths();
     let admin = Address::generate(&env);
     let contract = env.register(Zyronix, (&admin,));
