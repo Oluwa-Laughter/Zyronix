@@ -37,7 +37,7 @@ impl Agent {
             .get(&symbol_short!("owner"))
             .unwrap();
         owner.require_auth();
-        ZyronixClient::new(&env, &verifier).certify(
+        zyronix_sdk::ZyronixClient::new(&env, &verifier).certify(
             &profile,
             &env.current_contract_address(),
             &score,

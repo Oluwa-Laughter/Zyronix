@@ -6,4 +6,7 @@ license.workspace = true
 
 [dependencies]
 soroban-sdk.workspace = true
-zyronix-contract = { path = "../../contracts/zyronix" }
+
+[[example]]
+name = "policy_gate"
+crate-type = ["cdylib"]

@@ -2491,6 +2491,7 @@ dependencies = [
  "rand",
  "soroban-sdk",
  "zyronix-prover",
+ "zyronix-sdk",
 ]
 
 [[package]]
@@ -2515,5 +2516,4 @@ name = "zyronix-sdk"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
- "zyronix-contract",
 ]

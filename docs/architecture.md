@@ -42,7 +42,7 @@ State uses Soroban persistent storage, and the administrator address uses instan
 5. Soroban recomputes the public statement using registry and ledger data, checks the proof, and stores a certificate. A repeated nonce for the same profile and subject resolves to the same certificate ID and is rejected.
 6. A caller invokes `satisfies(policy, certificate, subject)`. The check requires an active policy and profile, the exact certificate subject and profile, a non-revoked certificate, a sufficient score and an age within the allowed ledger window.
 
-A contract address can serve as a subject through Soroban authorization. An integrating contract should take the agent address from the action it authorizes, hold a trusted verifier address and a policy ID, and call the Rust client's `satisfies` at the decision point. Applications should treat a false verdict or an invocation failure as failure to authorize. For throughput-oriented workloads, keep the policy check on-chain and generate the proof once per certification window.
+A contract address can serve as a subject through Soroban authorization. An integrating contract should take the agent address from the action it authorizes, hold a trusted verifier address and a policy ID, and call the Rust client's `satisfies` at the decision point. The [policy gate example](../crates/sdk/examples/policy_gate.rs) shows the on-chain read and handles invocation errors as denials. Applications should treat a false verdict or an invocation failure as failure to authorize. For throughput-oriented workloads, keep the policy check on-chain and generate the proof once per certification window.
 
 ## Trust boundaries
 

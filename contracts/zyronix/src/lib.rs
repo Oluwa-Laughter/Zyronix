@@ -1,68 +1,14 @@
 #![no_std]
 
 use soroban_sdk::{
-    contract, contracterror, contractevent, contractimpl, contracttype, xdr::ToXdr, Address,
-    BytesN, Env, Vec, U256,
+    contract, contractevent, contractimpl, contracttype, xdr::ToXdr, Address, BytesN, Env, U256,
 };
+
+pub use zyronix_sdk::{Artifact, Certificate, Error, Policy, Profile, Proof, VerifyingKey};
 
 mod verifier;
 
 const BENCHMARK_SIZE: u32 = 4;
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Artifact {
-    pub owner: Address,
-    pub commitment: U256,
-}
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct VerifyingKey {
-    pub alpha: BytesN<64>,
-    pub beta: BytesN<128>,
-    pub gamma: BytesN<128>,
-    pub delta: BytesN<128>,
-    pub ic: Vec<BytesN<64>>,
-}
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Proof {
-    pub a: BytesN<64>,
-    pub b: BytesN<128>,
-    pub c: BytesN<64>,
-}
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Profile {
-    pub model: BytesN<32>,
-    pub benchmark: BytesN<32>,
-    pub circuit: BytesN<32>,
-    pub key: VerifyingKey,
-}
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Policy {
-    pub profile: BytesN<32>,
-    pub min_score: u32,
-    pub max_age_ledgers: u32,
-    pub active: bool,
-}
-
-#[contracttype]
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Certificate {
-    pub profile: BytesN<32>,
-    pub subject: Address,
-    pub score: u32,
-    pub evidence: U256,
-    pub nonce: BytesN<32>,
-    pub issued_at: u32,
-    pub revoked: bool,
-}
 
 #[contractevent]
 pub struct Certified {
@@ -94,20 +40,6 @@ enum Key {
     Profile(BytesN<32>),
     Policy(BytesN<32>),
     Certificate(BytesN<32>),
-}
-
-#[contracterror]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[repr(u32)]
-pub enum Error {
-    Missing = 1,
-    Duplicate = 2,
-    InvalidField = 3,
-    InvalidScore = 4,
-    InvalidKey = 5,
-    InvalidProof = 6,
-    InvalidPolicy = 7,
-    DisabledProfile = 8,
 }
 
 #[contract]

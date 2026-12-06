@@ -1,6 +1,101 @@
 #![no_std]
 
-//! Typed Soroban client and wire types for invoking Zyronix from another contract.
-pub use zyronix_contract::{
-    Artifact, Certificate, Error, Policy, Profile, Proof, VerifyingKey, ZyronixClient,
-};
+//! Typed Soroban client and wire types for calling Zyronix from another contract.
+
+use soroban_sdk::{contractclient, contracterror, contracttype, Address, BytesN, Env, Vec, U256};
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Artifact {
+    pub owner: Address,
+    pub commitment: U256,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VerifyingKey {
+    pub alpha: BytesN<64>,
+    pub beta: BytesN<128>,
+    pub gamma: BytesN<128>,
+    pub delta: BytesN<128>,
+    pub ic: Vec<BytesN<64>>,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Proof {
+    pub a: BytesN<64>,
+    pub b: BytesN<128>,
+    pub c: BytesN<64>,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Profile {
+    pub model: BytesN<32>,
+    pub benchmark: BytesN<32>,
+    pub circuit: BytesN<32>,
+    pub key: VerifyingKey,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Policy {
+    pub profile: BytesN<32>,
+    pub min_score: u32,
+    pub max_age_ledgers: u32,
+    pub active: bool,
+}
+
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Certificate {
+    pub profile: BytesN<32>,
+    pub subject: Address,
+    pub score: u32,
+    pub evidence: U256,
+    pub nonce: BytesN<32>,
+    pub issued_at: u32,
+    pub revoked: bool,
+}
+
+#[contracterror]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Error {
+    Missing = 1,
+    Duplicate = 2,
+    InvalidField = 3,
+    InvalidScore = 4,
+    InvalidKey = 5,
+    InvalidProof = 6,
+    InvalidPolicy = 7,
+    DisabledProfile = 8,
+}
+
+#[contractclient(name = "ZyronixClient")]
+pub trait ZyronixInterface {
+    fn register_model(env: Env, artifact: Artifact) -> Result<BytesN<32>, Error>;
+    fn register_benchmark(env: Env, artifact: Artifact) -> Result<BytesN<32>, Error>;
+    fn model(env: Env, id: BytesN<32>) -> Option<Artifact>;
+    fn benchmark(env: Env, id: BytesN<32>) -> Option<Artifact>;
+    fn register_profile(env: Env, id: BytesN<32>, profile: Profile) -> Result<(), Error>;
+    fn profile(env: Env, id: BytesN<32>) -> Option<Profile>;
+    fn profile_active(env: Env, id: BytesN<32>) -> bool;
+    fn disable_profile(env: Env, id: BytesN<32>) -> Result<(), Error>;
+    fn set_policy(env: Env, id: BytesN<32>, policy: Policy) -> Result<(), Error>;
+    fn policy(env: Env, id: BytesN<32>) -> Option<Policy>;
+    fn context(env: Env, profile: BytesN<32>, subject: Address, nonce: BytesN<32>) -> U256;
+    fn certify(
+        env: Env,
+        profile_id: BytesN<32>,
+        subject: Address,
+        score: u32,
+        evidence: U256,
+        nonce: BytesN<32>,
+        proof: Proof,
+    ) -> Result<BytesN<32>, Error>;
+    fn certificate(env: Env, id: BytesN<32>) -> Option<Certificate>;
+    fn revoke(env: Env, id: BytesN<32>) -> Result<(), Error>;
+    fn satisfies(env: Env, policy_id: BytesN<32>, id: BytesN<32>, subject: Address) -> bool;
+}
