@@ -15,7 +15,9 @@ The script builds the WASM and prover, runs a fresh local setup, generates a syn
 
 Set `ZYRONIX_RPC_URL` to select another Testnet endpoint. For supported Node releases on a proxy-managed network, set `NODE_USE_ENV_PROXY=1` to use configured proxy and CA settings. Testnet resets and state archival can make past records unavailable.
 
-The [reference receipt](deployments/testnet.json) describes the 6 December 2026 run. It recorded Testnet certificate creation in ledger 6113683 and a passing policy verdict. RPC simulation estimated 36,326,476 instructions for the certification transaction. This figure is the RPC simulation allocation for that transaction.
+The [reference receipt](deployments/testnet.json) describes the 6 December 2026 run. It recorded Testnet certificate creation in ledger 6113850 and a passing policy verdict. RPC simulation estimated 36,327,847 instructions for the certification transaction. This figure is the RPC simulation allocation for that transaction.
+
+The [policy gate receipt](deployments/policy-gate.json) records a second Soroban contract using the Rust SDK to check this deployment. A live simulation returned true for the certificate subject and false for a different address. Build the gate with `cargo build --locked --release --target wasm32v1-none -p zyronix-sdk --example policy_gate`. Its constructor accepts the verifier contract address and the policy ID.
 
 ## Read the certificate
 
@@ -24,9 +26,9 @@ npm ci
 npm run build
 
 export ZYRONIX_SOURCE_ACCOUNT=GBZDITC2XBS3TYV5JSBPEH6BGU5FQLXGD6FB3XBSGCODSDMKAH3CN3RS
-CONTRACT=CDPGXINQQ3SI7INMMZ5PASATZO4TZZSEEMLUVJ3X6FO25X7HXID63OA7
-CERT=ffe44b0d65fc6fd51a2660e3a17d252b0c6974ad287a6845bc6191b72276b3d8
-POLICY=a29eac812802f250b87151d7db04b658d71b34e8a65ea7ae2f314763aa1ec8a5
+CONTRACT=CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR
+CERT=98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af
+POLICY=3318e52c6d937d7a3ad4e8126607fdb3574e69110038d8ae18178c0a58be1404
 npm run cli -- certificate "$CONTRACT" "$CERT"
 npm run cli -- check "$CONTRACT" "$POLICY" "$CERT" "$ZYRONIX_SOURCE_ACCOUNT"
 ```

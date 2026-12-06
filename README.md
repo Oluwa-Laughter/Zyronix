@@ -8,9 +8,9 @@ This first release candidate demonstrates a binary classifier with two unsigned 
 
 The checked-in [deployment receipt](docs/deployments/testnet.json) records the contract, model, benchmark, profile, policy, certificate, WASM digest and transaction hashes. The test run submitted a valid proof, read back a score of 4 out of 4, and confirmed the policy passed. A simulation of the same proof with a score of 3 returned the contract's invalid-proof error.
 
-- Contract `CDPGXINQQ3SI7INMMZ5PASATZO4TZZSEEMLUVJ3X6FO25X7HXID63OA7`
+- Contract `CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR`
 - [Public verification explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/)
-- [Certification transaction](https://stellar.expert/explorer/testnet/tx/e0e823f143f1c6dc258d9fd34a2ca91174f25e8f254baa86e8dcc7c9882d0ed1)
+- [Certification transaction](https://stellar.expert/explorer/testnet/tx/74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f)
 - [Deployment and CLI instructions](docs/testnet.md)
 - [Architecture and security boundaries](docs/architecture.md)
 - [Technical whitepaper](docs/whitepaper.md)
