@@ -12,15 +12,15 @@ Status reflects observable repository evidence, not promises. See [development s
 | Autonomous | Agent identity integration and capability passports | Explicit subject/model bindings; cross-contract policy checks; no unsupported runtime claims. |
 | Horizon | Model expansion, proof aggregation research and production readiness | Independent security review, governance, ceremony and operational readiness. |
 
-Prioritize issues [#1](https://github.com/Zyronix-protocol/Zyronix/issues/1), [#2](https://github.com/Zyronix-protocol/Zyronix/issues/2), [#3](https://github.com/Zyronix-protocol/Zyronix/issues/3), [#4](https://github.com/Zyronix-protocol/Zyronix/issues/4), and [#5](https://github.com/Zyronix-protocol/Zyronix/issues/5). Keep each contribution independently testable. No Mainnet deployment is planned until readiness gates are met.
+The Genesis hardening work is tracked in issues [#1](https://github.com/Zyronix-protocol/Zyronix/issues/1), [#2](https://github.com/Zyronix-protocol/Zyronix/issues/2), [#3](https://github.com/Zyronix-protocol/Zyronix/issues/3), [#4](https://github.com/Zyronix-protocol/Zyronix/issues/4), and [#5](https://github.com/Zyronix-protocol/Zyronix/issues/5). Keep each contribution independently testable. No Mainnet deployment is planned until readiness gates are met.
 
 
 ## Evidence-based milestone breakdown
 
 - Genesis reference: implemented and demonstrated on Testnet. Preserve the five-input relation and current wire encodings.
-- Genesis hardening: event indexer and API implemented with live Certified observation; storage TTL inspection implemented, actual archival recovery still pending; independent py_ecc verification and G2 negative tests implemented, independent proof generation and WASM resource regressions pending; local constraint/key manifests implemented, independently verified ceremony pending; administrator rotation and immutable policy versions pending.
+- Genesis hardening: demonstrated live event ingestion and restart, protocol 30 archival recovery, independent gnark proof verification with measured WASM budgets, signed development setup provenance, and Testnet administrator handover and immutable policy versions. A production setup ceremony remains a separate milestone for the replacement proof curve.
 - Atlas: restricted private ML preparation and real proof smoke implemented. Larger circuits and metric relations require explicit new version semantics, collision-safe dataset commitments and measured budgets.
-- Nexus: SDKs, CLI, branded website/explorer and local history API implemented. Public deployment, production indexing operations, broader SDK ergonomics and evaluation studio pending.
+- Nexus: SDKs, CLI and local history API implemented, with the branded website and verification explorer published. Production indexing operations, broader SDK ergonomics and the evaluation studio remain open.
 - Veil/Autonomous/Horizon: research and implementation targets, not deployed capabilities. See [scaling and research](docs/scaling.md).
 
 For each release, record exact test results and observed deployment state in [development status](docs/DEVELOPMENT_STATUS.md).

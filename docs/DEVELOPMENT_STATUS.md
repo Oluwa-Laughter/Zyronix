@@ -1,65 +1,6 @@
 # Development status — 2026-12-07
 
-## Baseline history
-
-PR [#6](https://github.com/Zyronix-protocol/Zyronix/pull/6) merged into main at d20ba0c0fc7c4c5b13f4d24e2ba12a45bbc56312. [CI run 47843229577](https://github.com/Zyronix-protocol/Zyronix/actions/runs/47843229577) completed successfully for Rust, TypeScript and Python. These are existing GitHub results, not tests rerun in the handover session.
-
-Implemented in the baseline: four-row private binary classifier; Arkworks Groth16 prover; native Soroban BN254 verifier; model/benchmark/profile registries; subject-bound certificates and policy checks; Rust/TypeScript/Python clients; CLI; read-only explorer.
-
-[Verifier receipt](deployments/testnet.json) and [downstream gate receipt](deployments/policy-gate.json) report a successful proof, altered score rejection in simulation and wrong-subject denial. Current chain availability has not been independently checked in this handover. Testnet can reset.
-
-## Current limitations
-
-Reference circuit only; developer-generated setup; no independent audit; limited governance, storage lifecycle and history indexing. Public score and metadata remain visible. The explorer is not an authority for arbitrary contracts.
-
-## Next priorities
-
-Implement event ingestion with explicit continuity gaps (#1); storage maintenance (#2); independent proof and resource regressions (#3); ceremony transcript (#4); recoverable administration and immutable policy versioning (#5). Expand evaluation support only with exact relations and measured resource bounds.
-
-The project owner requires all Git operations through the connected GitHub app rather than the remote machine account.
-
-## Event indexing
-
-Implemented a dependency-free SQLite event consumer under services/indexer, with durable checkpoints, ledger hash continuity, event deduplication, bounded pagination, sticky gaps and read-only history export. 13 fixture tests passed on LAUGHTER; live RPC previously returned HTTP 403, so live ingestion is not yet validated. CI includes the fixture suite. Issue #1 remains open until live verification and review.
-
-## Read-only history API
-
-Implemented loopback-only HTTP status and paginated/filterable event history endpoints over read-only SQLite snapshots. Five HTTP and database tests plus the 13 ingestion tests passed on LAUGHTER. No public deployment or live RPC ingestion is claimed.
-
-## Public protocol website
-
-Added a responsive static protocol website using the official palette, real documentation links, honest reference implementation scope, deployment evidence and developer quickstart. Four source tests passed and the dependency-free site built on LAUGHTER. The combined site/explorer build is wired into CI; browser visual review and public deployment remain outstanding. The approved logo asset is not yet in the repository.
-
-## Storage lifecycle tooling
-
-Added receipt-driven, read-only TTL inspection and unsigned restore/extend planning for WASM, instance and five persistent keys. Nine tests passed on LAUGHTER, including independent Stellar CLI XDR round-trips for all seven ledger keys. The live P25+ restoration exercise and actual resource estimates are outstanding; issue #2 remains open.
-
-## Explorer trust boundaries and approved brand asset
-
-The explorer requires an independently supplied expected subject for policy verdicts, distinguishes arbitrary contract responses from the reference address, exposes evidence and nonce, and hides stale results on errors. Four new verdict tests passed on LAUGHTER; the existing three SDK tests and four website checks passed again. TypeScript compilation and the combined website/explorer build succeeded. The approved 320px folded-Z derivative was verified by SHA-256 and is copied into both static outputs. This is not a production trust oracle or a newly deployed website.
-
-## Live Testnet operational validation
-
-On 2026-12-07, LAUGHTER successfully queried the official Stellar Testnet RPC. A real `Certified` event at ledger 6113850 was indexed from transaction `74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f`; restart resumed through ledger 6113852 with one event and no continuity gap. At observed ledger 6126689, all seven receipt-derived entries were live (108114–108120 remaining ledgers). The existing CLI also returned `satisfied: true` for the recorded subject and policy, without signing or submitting a transaction. Public RPC evidence is retained in `services/indexer/fixtures/testnet-observation.json` and covered by a new regression test. The 19 indexer/API tests passed locally after this addition. No live revocation or archive/restore transaction was executed; issue #2 remains open.
-
-## ML preparation and independent verification
-
-Added strict CSV ingestion, deterministic restricted classifier training, private witness preparation with independent CSPRNG salts and local diagnostic metrics. Ten ML tests passed. Added an independent py_ecc Groth16 verifier with canonical coordinates and scalars, CAP-0074 limb ordering, curve and G2 subgroup checks. Ten verifier tests passed, including actual Arkworks proof, malformed points, non-subgroup G2, altered score/context and swapped commitments. On LAUGHTER the locked prover compiled using installed Rust 1.97.1 (repository pin is 1.94.0); a freshly trained model produced a genuine 4/4 proof which both Arkworks and py_ecc accepted. The smoke script was also executed successfully with fresh randomness. Public fixture only; no production ceremony or live submission claimed. CI now runs these suites. Issue #3 remains open for independent proof generation and WASM budgets.
-
-## Circuit fingerprint and setup integrity
-
-Added `describe` to export the actual setup-mode R1CS matrices and `key-info` to export the public key embedded in the proving key (rejecting trailing bytes). The measured reference shape is 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The manifest checks source and lockfile hashes, exact prover binary, canonical matrix digest, public key, optional private key hash and embedded public-key correspondence. Ten tamper and schema tests passed; the fresh integrated smoke script including the separate py_ecc verifier, repeated descriptor comparison, and real key/manifest validation passed on LAUGHTER with Rust 1.97.1. The tool explicitly reports local_unreviewed and never claims an MPC ceremony was verified. No setup secrets were committed. Issue #4 remains open for independently verified ceremony contributions.
-
-
-## Developer documentation expansion
-
-Added a detailed root overview and quickstart, product requirements and acceptance gates, contributor guide, documentation navigation, protocol interface/error reference, privacy threat model, Stellar integration guide, scaling research agenda, repository governance, code of conduct, support guidance, changelog and PR/issue templates. Existing architecture, security, roadmap and agent instructions were extended rather than replacing the reference protocol semantics. Future circuit sizes, privacy metrics and agent passports remain explicitly proposed.
-
-## Atlas16 hidden-score experiment
-
-Implemented separate sixteen-row Groth16 threshold relation, domain-separated two-chunk dataset commitment and bounded comparison with private exact score. Actual measured shape: 2,127 constraints, 2,107 witness variables and six instance variables. Rust prover suite 8/8, ML suite 11/11, independent verifier suite 13/13, provenance 10/10 passed on LAUGHTER. Both fresh proof smoke scripts passed, including independent verification, wrong-key rejection across the two relations, unsatisfied threshold rejection and v1 setup integrity. Added native Soroban host interoperability test to the Rust CI suite; its CI result is pending at commit time. No Atlas deployment, certification or production readiness claimed. The v1 contract implementation is unchanged.
-
-## Reconciled issue work
+## Current implementation and evidence
 
 The integration preserves the existing Atlas16 experiment and approved logo, the Python indexer and read-only API, and the existing CLI paths. It adds explicit event identity validation and mid-request retention detection, a receipt-driven maintenance CLI, independent gnark vectors and metered release WASM, signed development setup provenance, administrator handover and immutable policy versions. The [current threat model](security/threat-model.md) documents the BN254 curve warning and the Mainnet guard.
 
@@ -68,3 +9,65 @@ The hardened verifier ran on Testnet. The [certification receipt](deployments/te
 The production priorities are a suitable reviewed replacement curve and verifier, verified setup procedures on that curve, and independent security review. Atlas16 remains an experimental off-chain relation. Use the versioned policy interface together with authoritative live certificate and profile reads.
 
 The [local protocol 30 archival drill](deployments/local-archival-p30.json) executed renewal and restoration. The restored certificate kept identical key and value XDR and remained revoked. The restore charged 3,824 stroops in that local configuration. The published [explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/explorer/) displayed live certificate, policy, profile and model reads.
+
+## Historical handover notes
+
+These entries record observations and work outstanding at the time of each earlier handover. The current implementation and evidence appear above.
+
+### Baseline history
+PR [#6](https://github.com/Zyronix-protocol/Zyronix/pull/6) merged into main at d20ba0c0fc7c4c5b13f4d24e2ba12a45bbc56312. [CI run 47843229577](https://github.com/Zyronix-protocol/Zyronix/actions/runs/47843229577) completed successfully for Rust, TypeScript and Python. These are existing GitHub results, not tests rerun in the handover session.
+
+Implemented in the baseline: four-row private binary classifier; Arkworks Groth16 prover; native Soroban BN254 verifier; model/benchmark/profile registries; subject-bound certificates and policy checks; Rust/TypeScript/Python clients; CLI; read-only explorer.
+
+[Verifier receipt](deployments/testnet.json) and [downstream gate receipt](deployments/policy-gate.json) report a successful proof, altered score rejection in simulation and wrong-subject denial. Current chain availability has not been independently checked in this handover. Testnet can reset.
+
+### Limitations at the baseline
+
+Reference circuit only; developer-generated setup; no independent audit; limited governance, storage lifecycle and history indexing. Public score and metadata remain visible. The explorer is not an authority for arbitrary contracts.
+
+### Priorities at the baseline
+
+Implement event ingestion with explicit continuity gaps (#1); storage maintenance (#2); independent proof and resource regressions (#3); ceremony transcript (#4); recoverable administration and immutable policy versioning (#5). Expand evaluation support only with exact relations and measured resource bounds.
+
+The project owner requires all Git operations through the connected GitHub app rather than the remote machine account.
+
+### Event indexing
+
+Implemented a dependency-free SQLite event consumer under services/indexer, with durable checkpoints, ledger hash continuity, event deduplication, bounded pagination, sticky gaps and read-only history export. 13 fixture tests passed on LAUGHTER; live RPC previously returned HTTP 403, so live ingestion is not yet validated. CI includes the fixture suite. Issue #1 remains open until live verification and review.
+
+### Read-only history API
+
+Implemented loopback-only HTTP status and paginated/filterable event history endpoints over read-only SQLite snapshots. Five HTTP and database tests plus the 13 ingestion tests passed on LAUGHTER. No public deployment or live RPC ingestion is claimed.
+
+### Public protocol website
+
+Added a responsive static protocol website using the official palette, real documentation links, honest reference implementation scope, deployment evidence and developer quickstart. Four source tests passed and the dependency-free site built on LAUGHTER. The combined site/explorer build is wired into CI; browser visual review and public deployment remain outstanding. The approved logo asset is not yet in the repository.
+
+### Storage lifecycle tooling
+
+Added receipt-driven, read-only TTL inspection and unsigned restore/extend planning for WASM, instance and five persistent keys. Nine tests passed on LAUGHTER, including independent Stellar CLI XDR round-trips for all seven ledger keys. The live P25+ restoration exercise and actual resource estimates are outstanding; issue #2 remains open.
+
+### Explorer trust boundaries and approved brand asset
+
+The explorer requires an independently supplied expected subject for policy verdicts, distinguishes arbitrary contract responses from the reference address, exposes evidence and nonce, and hides stale results on errors. Four new verdict tests passed on LAUGHTER; the existing three SDK tests and four website checks passed again. TypeScript compilation and the combined website/explorer build succeeded. The approved 320px folded-Z derivative was verified by SHA-256 and is copied into both static outputs. This is not a production trust oracle or a newly deployed website.
+
+### Live Testnet operational validation
+
+On 2026-12-07, LAUGHTER successfully queried the official Stellar Testnet RPC. A real `Certified` event at ledger 6113850 was indexed from transaction `74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f`; restart resumed through ledger 6113852 with one event and no continuity gap. At observed ledger 6126689, all seven receipt-derived entries were live (108114–108120 remaining ledgers). The existing CLI also returned `satisfied: true` for the recorded subject and policy, without signing or submitting a transaction. Public RPC evidence is retained in `services/indexer/fixtures/testnet-observation.json` and covered by a new regression test. The 19 indexer/API tests passed locally after this addition. No live revocation or archive/restore transaction was executed; issue #2 remains open.
+
+### ML preparation and independent verification
+
+Added strict CSV ingestion, deterministic restricted classifier training, private witness preparation with independent CSPRNG salts and local diagnostic metrics. Ten ML tests passed. Added an independent py_ecc Groth16 verifier with canonical coordinates and scalars, CAP-0074 limb ordering, curve and G2 subgroup checks. Ten verifier tests passed, including actual Arkworks proof, malformed points, non-subgroup G2, altered score/context and swapped commitments. On LAUGHTER the locked prover compiled using installed Rust 1.97.1 (repository pin is 1.94.0); a freshly trained model produced a genuine 4/4 proof which both Arkworks and py_ecc accepted. The smoke script was also executed successfully with fresh randomness. Public fixture only; no production ceremony or live submission claimed. CI now runs these suites. Issue #3 remains open for independent proof generation and WASM budgets.
+
+### Circuit fingerprint and setup integrity
+
+Added `describe` to export the actual setup-mode R1CS matrices and `key-info` to export the public key embedded in the proving key (rejecting trailing bytes). The measured reference shape is 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The manifest checks source and lockfile hashes, exact prover binary, canonical matrix digest, public key, optional private key hash and embedded public-key correspondence. Ten tamper and schema tests passed; the fresh integrated smoke script including the separate py_ecc verifier, repeated descriptor comparison, and real key/manifest validation passed on LAUGHTER with Rust 1.97.1. The tool explicitly reports local_unreviewed and never claims an MPC ceremony was verified. No setup secrets were committed. Issue #4 remains open for independently verified ceremony contributions.
+
+
+### Developer documentation expansion
+
+Added a detailed root overview and quickstart, product requirements and acceptance gates, contributor guide, documentation navigation, protocol interface/error reference, privacy threat model, Stellar integration guide, scaling research agenda, repository governance, code of conduct, support guidance, changelog and PR/issue templates. Existing architecture, security, roadmap and agent instructions were extended rather than replacing the reference protocol semantics. Future circuit sizes, privacy metrics and agent passports remain explicitly proposed.
+
+### Atlas16 hidden-score experiment
+
+Implemented separate sixteen-row Groth16 threshold relation, domain-separated two-chunk dataset commitment and bounded comparison with private exact score. Actual measured shape: 2,127 constraints, 2,107 witness variables and six instance variables. Rust prover suite 8/8, ML suite 11/11, independent verifier suite 13/13, provenance 10/10 passed on LAUGHTER. Both fresh proof smoke scripts passed, including independent verification, wrong-key rejection across the two relations, unsatisfied threshold rejection and v1 setup integrity. Added native Soroban host interoperability test to the Rust CI suite; its CI result is pending at commit time. No Atlas deployment, certification or production readiness claimed. The v1 contract implementation is unchanged.
