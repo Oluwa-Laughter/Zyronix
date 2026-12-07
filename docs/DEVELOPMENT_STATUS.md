@@ -21,3 +21,7 @@ The project owner requires all Git operations through the connected GitHub app r
 ## Event indexing
 
 Implemented a dependency-free SQLite event consumer under services/indexer, with durable checkpoints, ledger hash continuity, event deduplication, bounded pagination, sticky gaps and read-only history export. 13 fixture tests passed on LAUGHTER; live RPC previously returned HTTP 403, so live ingestion is not yet validated. CI includes the fixture suite. Issue #1 remains open until live verification and review.
+
+## Read-only history API
+
+Implemented loopback-only HTTP status and paginated/filterable event history endpoints over read-only SQLite snapshots. Five HTTP and database tests plus the 13 ingestion tests passed on LAUGHTER. No public deployment or live RPC ingestion is claimed.

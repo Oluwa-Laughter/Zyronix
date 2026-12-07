@@ -17,3 +17,12 @@ The event rows and checkpoint commit atomically. A retained ledger hash anchors 
 Tests: python -m unittest discover -s services/indexer -v
 
 API reference: https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getEvents and https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getLedgers
+
+## Read-only API
+
+After initializing and syncing a database, run `python services/indexer/api.py --db /tmp/zyronix.db`.
+
+- `GET /v1/status`: contract, network, indexed ledger range, continuity gap, event count.
+- `GET /v1/events?certificate=HEX&kind=certified&after=EVENT_ID&limit=100`: optional filters, event-ID pagination and raw XDR metadata. `next_cursor: null` means no next page in the current snapshot.
+
+The API opens SQLite in read-only mode and binds to loopback only. It does not expose a signing or transaction endpoint. A deployment that exposes it publicly needs appropriate reverse-proxy rate limits, TLS and operational controls. A stale or incomplete index is never authorization evidence; query Soroban for policy validity.

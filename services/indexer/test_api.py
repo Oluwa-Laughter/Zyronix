@@ -1,0 +1,82 @@
+import json
+import sqlite3
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from api import connect_readonly, server_for
+from indexer import Indexer
+from test_indexer import CONTRACT, CERT, RPC
+
+
+class APITests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "events.db"
+        with sqlite3.connect(self.path) as db:
+            self.index = Indexer(db, CONTRACT)
+            self.index.sync(RPC(), 10)
+        self.index.db.close()
+        self.server = server_for(self.path, port=0)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.tmp.cleanup()
+
+    def request(self, path):
+        url = f"http://127.0.0.1:{self.server.server_port}{path}"
+        try:
+            with urllib.request.urlopen(url, timeout=2) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, json.load(error)
+
+    def test_status_is_not_authoritative(self):
+        code, body = self.request("/v1/status")
+        self.assertEqual(code, 200)
+        self.assertFalse(body["authoritative"])
+        self.assertEqual(body["event_count"], 3)
+
+    def test_pagination_and_filter(self):
+        code, first = self.request(f"/v1/events?certificate={CERT}&limit=2")
+        self.assertEqual(code, 200)
+        self.assertEqual(len(first["events"]), 2)
+        _, second = self.request(f"/v1/events?certificate={CERT}&after={first['next_cursor']}&limit=2")
+        self.assertEqual(len(second["events"]), 1)
+        self.assertIsNone(second["next_cursor"])
+        _, revoked = self.request("/v1/events?kind=revoked")
+        self.assertEqual([e["kind"] for e in revoked["events"]], ["revoked"])
+
+    def test_gap_visible(self):
+        with sqlite3.connect(self.path) as db:
+            db.execute("INSERT INTO meta VALUES ('gap','retention lost')")
+        _, body = self.request("/v1/events")
+        self.assertEqual(body["status"]["gap"], "retention lost")
+        self.assertFalse(body["status"]["authoritative"])
+
+    def test_invalid_parameters(self):
+        for query in ("limit=0", "limit=501", "after=bad", "certificate=bad",
+                      "kind=bad", "limit=1&limit=2", "foo=1"):
+            with self.subTest(query=query):
+                self.assertEqual(self.request("/v1/events?" + query)[0], 400)
+        self.assertEqual(self.request("/missing")[0], 404)
+
+    def test_database_readonly(self):
+        db = connect_readonly(self.path)
+        try:
+            with self.assertRaises(sqlite3.OperationalError):
+                db.execute("DELETE FROM events")
+        finally:
+            db.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
