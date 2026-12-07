@@ -24,6 +24,10 @@ jobs:
       - run: bash scripts/atlas-proof-smoke.sh target/debug/zyronix-prover
       - run: cargo build --release --target wasm32v1-none -p zyronix-contract --locked
       - run: sha256sum target/wasm32v1-none/release/zyronix_contract.wasm
+      - name: Check independent native-curve WASM resource budgets
+        env:
+          ZYRONIX_CONTRACT_WASM: ${{ github.workspace }}/target/wasm32v1-none/release/zyronix_contract.wasm
+        run: cargo test --locked -p zyronix-contract --test interop wasm_resource_regression -- --ignored --nocapture
       - run: cargo build --locked --release --target wasm32v1-none -p zyronix-sdk --example policy_gate
       - name: Check downstream WASM exports
         run: |
@@ -54,6 +58,8 @@ jobs:
       - run: node --test apps/website/site.test.mjs
       - run: npm run site:build
       - run: node dist/cli/main.js --help
+      - run: node dist/cli/main.js maintenance --help
+      - run: npm audit --audit-level=high
   python:
     runs-on: ubuntu-latest
     steps:
