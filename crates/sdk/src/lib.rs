@@ -59,6 +59,15 @@ pub struct Certificate {
     pub revoked: bool,
 }
 
+/// An authorized nomination that the successor may accept before its expiry ledger.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AdminNomination {
+    pub id: u32,
+    pub successor: Address,
+    pub expires_at: u32,
+}
+
 #[contracterror]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -71,10 +80,19 @@ pub enum Error {
     InvalidProof = 6,
     InvalidPolicy = 7,
     DisabledProfile = 8,
+    InvalidNomination = 9,
+    StaleNomination = 10,
+    GovernanceOverflow = 11,
+    UnsupportedNetwork = 12,
 }
 
 #[contractclient(name = "ZyronixClient")]
 pub trait ZyronixInterface {
+    fn admin(env: Env) -> Address;
+    fn pending_admin(env: Env) -> Option<AdminNomination>;
+    fn nominate_admin(env: Env, successor: Address, expires_at: u32) -> Result<u32, Error>;
+    fn accept_admin(env: Env, id: u32) -> Result<(), Error>;
+    fn cancel_admin(env: Env, id: u32) -> Result<(), Error>;
     fn register_model(env: Env, artifact: Artifact) -> Result<BytesN<32>, Error>;
     fn register_benchmark(env: Env, artifact: Artifact) -> Result<BytesN<32>, Error>;
     fn model(env: Env, id: BytesN<32>) -> Option<Artifact>;
@@ -85,6 +103,15 @@ pub trait ZyronixInterface {
     fn disable_profile(env: Env, id: BytesN<32>) -> Result<(), Error>;
     fn set_policy(env: Env, id: BytesN<32>, policy: Policy) -> Result<(), Error>;
     fn policy(env: Env, id: BytesN<32>) -> Option<Policy>;
+    fn policy_head(env: Env, id: BytesN<32>) -> Option<u32>;
+    fn policy_version(env: Env, id: BytesN<32>, version: u32) -> Option<Policy>;
+    fn satisfies_version(
+        env: Env,
+        policy_id: BytesN<32>,
+        version: u32,
+        id: BytesN<32>,
+        subject: Address,
+    ) -> bool;
     fn context(env: Env, profile: BytesN<32>, subject: Address, nonce: BytesN<32>) -> U256;
     fn certify(
         env: Env,

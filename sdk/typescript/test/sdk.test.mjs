@@ -41,3 +41,25 @@ test("certificate operation passes the subject, scalar and nonce in spec order",
   assert.equal(args[3], 0n);
   assert.deepEqual(args[4], new Uint8Array(32).fill(2));
 });
+
+test("governance operations bind nomination IDs and policy reads pin the version", async () => {
+  const subject = Keypair.fromRawEd25519Seed(new Uint8Array(32)).publicKey();
+  const client = new ZyronixClient(StrKey.encodeContract(new Uint8Array(32)), subject);
+  const call = (op) => op.body.invokeHostFunctionOp.hostFunction.invokeContract;
+  assert.deepEqual(call(client.nominateAdmin(subject, 823)).args.map(scValToNative), [subject, 823]);
+  assert.deepEqual(call(client.acceptAdmin(9)).args.map(scValToNative), [9]);
+  assert.deepEqual(call(client.cancelAdmin(9)).args.map(scValToNative), [9]);
+  assert.throws(() => client.cancelAdmin(-1), /u32/);
+  assert.throws(() => client.setPolicy("11".repeat(32), {
+    profile: "33".repeat(32), max_age_ledgers: 3, min_score: 4, active: "false",
+  }), /boolean/);
+
+  client.read = async (method, ...args) => {
+    assert.equal(method, "satisfies_version");
+    assert.deepEqual(args.map(scValToNative), [
+      new Uint8Array(32).fill(0x11), 8, new Uint8Array(32).fill(0x22), subject,
+    ]);
+    return xdr.ScVal.scvBool(true);
+  };
+  assert.equal(await client.satisfiesVersion("11".repeat(32), 8, "22".repeat(32), subject), true);
+});

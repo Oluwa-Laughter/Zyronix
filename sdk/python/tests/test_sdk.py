@@ -32,6 +32,30 @@ class WireFormatTest(unittest.TestCase):
         self.assertEqual(scval.to_native(call.args[2]), 4)
         self.assertEqual(scval.to_native(call.args[4]), b"\x02" * 32)
 
+    def test_governance_builders_and_versioned_reads(self):
+        source = StrKey.encode_ed25519_public_key(bytes(32))
+        client = ZyronixClient(StrKey.encode_contract(bytes(32)), source)
+        nomination = client.nominate_admin(Account(source, 0), source, 823)
+        call = nomination.transaction.operations[0].host_function.invoke_contract
+        self.assertEqual(call.function_name.sc_symbol, b"nominate_admin")
+        self.assertEqual(scval.from_address(call.args[0]).address, source)
+        self.assertEqual(scval.from_uint32(call.args[1]), 823)
+        accepted = client.accept_admin(Account(source, 0), 11)
+        self.assertEqual(
+            scval.from_uint32(accepted.transaction.operations[0].host_function.invoke_contract.args[0]), 11
+        )
+
+        def read(method, *args):
+            self.assertEqual(method, "satisfies_version")
+            self.assertEqual(scval.from_bytes(args[0]), bytes.fromhex("11" * 32))
+            self.assertEqual(scval.from_uint32(args[1]), 7)
+            self.assertEqual(scval.from_bytes(args[2]), bytes.fromhex("22" * 32))
+            self.assertEqual(scval.from_address(args[3]).address, source)
+            return True
+
+        client.read = read
+        self.assertTrue(client.satisfies_version("11" * 32, 7, "22" * 32, source))
+
 
 if __name__ == "__main__":
     unittest.main()

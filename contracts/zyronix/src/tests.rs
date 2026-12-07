@@ -172,6 +172,13 @@ fn genuine_proof_lifecycle_and_rejections() {
     };
     let evidence = scalar(&env, &evaluation.evidence);
     assert_eq!(evaluation.score, 4);
+    let original_network = env.ledger().network_id().to_array();
+    env.ledger().set_network_id([42; 32]);
+    assert_eq!(
+        client.try_certify(&profile_id, &subject, &4, &evidence, &nonce, &proof),
+        Err(Ok(Error::InvalidProof))
+    );
+    env.ledger().set_network_id(original_network);
     assert_eq!(
         client.try_certify(&profile_id, &subject, &3, &evidence, &nonce, &proof),
         Err(Ok(Error::InvalidProof))
@@ -254,7 +261,21 @@ fn genuine_proof_lifecycle_and_rejections() {
     };
     client.set_policy(&policy_id, &policy);
     assert!(client.satisfies(&policy_id, &certificate, &subject));
+    assert!(client.satisfies_version(&policy_id, &1, &certificate, &subject));
     assert!(!client.satisfies(&policy_id, &certificate, &other));
+    env.ledger()
+        .set_network_id(crate::network::PUBLIC_NETWORK_ID);
+    assert_eq!(
+        client.try_register_profile(&profile_id, &profile),
+        Err(Ok(Error::UnsupportedNetwork))
+    );
+    assert_eq!(
+        client.try_certify(&profile_id, &subject, &4, &evidence, &nonce, &proof),
+        Err(Ok(Error::UnsupportedNetwork))
+    );
+    assert!(!client.satisfies(&policy_id, &certificate, &subject));
+    assert!(!client.satisfies_version(&policy_id, &1, &certificate, &subject));
+    env.ledger().set_network_id(original_network);
     env.ledger().set_sequence_number(110);
     assert!(client.satisfies(&policy_id, &certificate, &subject));
     env.ledger().set_sequence_number(111);

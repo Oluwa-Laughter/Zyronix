@@ -38,6 +38,7 @@ export interface Policy {
   max_age_ledgers: number;
   active: boolean;
 }
+export interface AdminNomination { successor: string; id: number; expires_at: number }
 export interface Artifact { owner: string; commitment: string }
 export interface Profile { model: string; benchmark: string; circuit: string; key: VerifyingKey }
 
@@ -78,6 +79,13 @@ function struct(fields: Record<string, xdr.ScVal>): xdr.ScVal {
   return scvSortedMap(Object.entries(fields).map(([name, val]) => new xdr.ScMapEntry({
     key: xdr.ScVal.scvSymbol(name), val,
   })));
+}
+
+function decodePolicy(value: { profile: Uint8Array; min_score: number; max_age_ledgers: number; active: boolean } | null | undefined): Policy | null {
+  return value == null ? null : {
+    profile: hex(value.profile), min_score: value.min_score,
+    max_age_ledgers: value.max_age_ledgers, active: value.active,
+  };
 }
 
 export function proofValue(proof: Proof): xdr.ScVal {
@@ -170,8 +178,23 @@ export class ZyronixClient {
   }
 
   async policy(policyId: string): Promise<Policy | null> {
-    const value = scValToNative(await this.read("policy", id(policyId)));
-    return value == null ? null : { ...value, profile: hex(value.profile) };
+    return decodePolicy(scValToNative(await this.read("policy", id(policyId))));
+  }
+
+  async policyHead(policyId: string): Promise<number | null> {
+    return scValToNative(await this.read("policy_head", id(policyId))) ?? null;
+  }
+
+  async policyVersion(policyId: string, version: number): Promise<Policy | null> {
+    return decodePolicy(scValToNative(await this.read("policy_version", id(policyId), u32(version))));
+  }
+
+  async admin(): Promise<string> {
+    return scValToNative(await this.read("admin"));
+  }
+
+  async pendingAdmin(): Promise<AdminNomination | null> {
+    return scValToNative(await this.read("pending_admin")) ?? null;
   }
 
   async artifact(kind: "model" | "benchmark", artifactId: string): Promise<Artifact | null> {
@@ -201,6 +224,10 @@ export class ZyronixClient {
     return scValToNative(await this.read("satisfies", id(policy), id(certificate), address(subject)));
   }
 
+  async satisfiesVersion(policy: string, version: number, certificate: string, subject: string): Promise<boolean> {
+    return scValToNative(await this.read("satisfies_version", id(policy), u32(version), id(certificate), address(subject)));
+  }
+
   registerArtifact(kind: "model" | "benchmark", artifact: Artifact): xdr.Operation {
     return this.contract.call(`register_${kind}`, struct({
       owner: address(artifact.owner), commitment: scalar(artifact.commitment),
@@ -215,10 +242,23 @@ export class ZyronixClient {
   }
 
   setPolicy(policyId: string, policy: Policy): xdr.Operation {
+    if (typeof policy.active !== "boolean") throw new Error("Policy active must be a boolean");
     return this.contract.call("set_policy", id(policyId), struct({
       profile: id(policy.profile), min_score: u32(policy.min_score),
       max_age_ledgers: u32(policy.max_age_ledgers), active: xdr.ScVal.scvBool(policy.active),
     }));
+  }
+
+  nominateAdmin(successor: string, expiresAt: number): xdr.Operation {
+    return this.contract.call("nominate_admin", address(successor), u32(expiresAt));
+  }
+
+  acceptAdmin(nominationId: number): xdr.Operation {
+    return this.contract.call("accept_admin", u32(nominationId));
+  }
+
+  cancelAdmin(nominationId: number): xdr.Operation {
+    return this.contract.call("cancel_admin", u32(nominationId));
   }
 
   certify(profile: string, subject: string, nonce: string, evaluation: Evaluation): xdr.Operation {

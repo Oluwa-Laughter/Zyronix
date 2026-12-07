@@ -4,8 +4,13 @@ use soroban_sdk::{
     contract, contractevent, contractimpl, contracttype, xdr::ToXdr, Address, BytesN, Env, U256,
 };
 
-pub use zyronix_sdk::{Artifact, Certificate, Error, Policy, Profile, Proof, VerifyingKey};
+pub use governance::{AdminAccepted, AdminCancelled, AdminNominated, PolicyVersionPublished};
+pub use zyronix_sdk::{
+    AdminNomination, Artifact, Certificate, Error, Policy, Profile, Proof, VerifyingKey,
+};
 
+mod governance;
+mod network;
 mod verifier;
 
 const BENCHMARK_SIZE: u32 = 4;
@@ -52,6 +57,28 @@ impl Zyronix {
         env.storage().instance().set(&Key::Admin, &admin);
     }
 
+    pub fn admin(env: Env) -> Address {
+        governance::admin(&env)
+    }
+
+    pub fn pending_admin(env: Env) -> Option<AdminNomination> {
+        governance::pending_admin(&env)
+    }
+
+    /// Replace the pending nomination. The current administrator remains in office.
+    pub fn nominate_admin(env: Env, successor: Address, expires_at: u32) -> Result<u32, Error> {
+        governance::nominate(&env, successor, expires_at)
+    }
+
+    /// Install the successor after it authorizes acceptance of this exact nomination.
+    pub fn accept_admin(env: Env, id: u32) -> Result<(), Error> {
+        governance::accept(&env, id)
+    }
+
+    pub fn cancel_admin(env: Env, id: u32) -> Result<(), Error> {
+        governance::cancel(&env, id)
+    }
+
     pub fn register_model(env: Env, artifact: Artifact) -> Result<BytesN<32>, Error> {
         let id = artifact_id(&env, soroban_sdk::symbol_short!("model"), &artifact);
         register_artifact(&env, Key::Model(id.clone()), artifact)?;
@@ -73,6 +100,7 @@ impl Zyronix {
     }
 
     pub fn register_profile(env: Env, id: BytesN<32>, profile: Profile) -> Result<(), Error> {
+        network::require_demo_network(&env)?;
         require_admin(&env);
         let key = Key::Profile(id);
         ensure_new(&env, &key)?;
@@ -119,12 +147,20 @@ impl Zyronix {
         if Self::profile(env.clone(), policy.profile.clone()).is_none() {
             return Err(Error::Missing);
         }
-        env.storage().persistent().set(&Key::Policy(id), &policy);
-        Ok(())
+        governance::set_policy(&env, id, policy)
     }
 
     pub fn policy(env: Env, id: BytesN<32>) -> Option<Policy> {
         env.storage().persistent().get(&Key::Policy(id))
+    }
+
+    /// Return the latest recorded version. A legacy policy can lack a version.
+    pub fn policy_head(env: Env, id: BytesN<32>) -> Option<u32> {
+        governance::head(&env, &id)
+    }
+
+    pub fn policy_version(env: Env, id: BytesN<32>, version: u32) -> Option<Policy> {
+        governance::version(&env, id, version)
     }
 
     pub fn context(env: Env, profile: BytesN<32>, subject: Address, nonce: BytesN<32>) -> U256 {
@@ -152,6 +188,7 @@ impl Zyronix {
         nonce: BytesN<32>,
         proof: Proof,
     ) -> Result<BytesN<32>, Error> {
+        network::require_demo_network(&env)?;
         subject.require_auth();
         if score > BENCHMARK_SIZE {
             return Err(Error::InvalidScore);
@@ -225,24 +262,44 @@ impl Zyronix {
 
     /// Evaluate the current rules for this exact subject, including contract addresses.
     pub fn satisfies(env: Env, policy_id: BytesN<32>, id: BytesN<32>, subject: Address) -> bool {
-        let (Some(policy), Some(cert)) = (
-            Self::policy(env.clone(), policy_id),
-            Self::certificate(env.clone(), id),
-        ) else {
+        if network::require_demo_network(&env).is_err() {
             return false;
-        };
-        policy.active
-            && !cert.revoked
-            && cert.subject == subject
-            && cert.profile == policy.profile
-            && Self::profile_active(env.clone(), cert.profile)
-            && cert.score >= policy.min_score
-            && env
-                .ledger()
-                .sequence()
-                .checked_sub(cert.issued_at)
-                .is_some_and(|age| age <= policy.max_age_ledgers)
+        }
+        let policy = Self::policy(env.clone(), policy_id);
+        satisfies_policy(&env, policy, id, subject)
     }
+
+    /// Evaluate an immutable rule version against current certificate and profile state.
+    pub fn satisfies_version(
+        env: Env,
+        policy_id: BytesN<32>,
+        version: u32,
+        id: BytesN<32>,
+        subject: Address,
+    ) -> bool {
+        if network::require_demo_network(&env).is_err() {
+            return false;
+        }
+        let policy = governance::version(&env, policy_id, version);
+        satisfies_policy(&env, policy, id, subject)
+    }
+}
+
+fn satisfies_policy(env: &Env, policy: Option<Policy>, id: BytesN<32>, subject: Address) -> bool {
+    let (Some(policy), Some(cert)) = (policy, Zyronix::certificate(env.clone(), id)) else {
+        return false;
+    };
+    policy.active
+        && !cert.revoked
+        && cert.subject == subject
+        && cert.profile == policy.profile
+        && Zyronix::profile_active(env.clone(), cert.profile)
+        && cert.score >= policy.min_score
+        && env
+            .ledger()
+            .sequence()
+            .checked_sub(cert.issued_at)
+            .is_some_and(|age| age <= policy.max_age_ledgers)
 }
 
 fn stored_profile(env: &Env, id: BytesN<32>) -> Option<StoredProfile> {
@@ -271,8 +328,7 @@ fn ensure_new(env: &Env, key: &Key) -> Result<(), Error> {
 }
 
 fn require_admin(env: &Env) {
-    let admin: Address = env.storage().instance().get(&Key::Admin).unwrap();
-    admin.require_auth();
+    governance::admin(env).require_auth();
 }
 
 #[cfg(test)]

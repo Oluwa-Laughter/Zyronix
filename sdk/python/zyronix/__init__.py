@@ -116,6 +116,18 @@ class ZyronixClient:
     def policy(self, policy: str) -> dict[str, Any] | None:
         return self.read("policy", identifier(policy))
 
+    def policy_head(self, policy: str) -> int | None:
+        return self.read("policy_head", identifier(policy))
+
+    def policy_version(self, policy: str, version: int) -> dict[str, Any] | None:
+        return self.read("policy_version", identifier(policy), scval.to_uint32(version))
+
+    def admin(self) -> str:
+        return self.read("admin")
+
+    def pending_admin(self) -> dict[str, Any] | None:
+        return self.read("pending_admin")
+
     def artifact(self, kind: str, artifact: str) -> dict[str, Any] | None:
         if kind not in ("model", "benchmark"):
             raise ValueError("expected model or benchmark")
@@ -133,6 +145,12 @@ class ZyronixClient:
     def satisfies(self, policy: str, certificate: str, subject: str) -> bool:
         return self.read("satisfies", identifier(policy), identifier(certificate), scval.to_address(subject))
 
+    def satisfies_version(self, policy: str, version: int, certificate: str, subject: str) -> bool:
+        return self.read(
+            "satisfies_version", identifier(policy), scval.to_uint32(version),
+            identifier(certificate), scval.to_address(subject),
+        )
+
     def register_artifact(self, account: Account, kind: str, owner: str, commitment: str) -> TransactionEnvelope:
         if kind not in ("model", "benchmark"):
             raise ValueError("expected model or benchmark")
@@ -147,10 +165,23 @@ class ZyronixClient:
         ))
 
     def set_policy(self, account: Account, policy: str, data: dict[str, Any]) -> TransactionEnvelope:
+        if type(data["active"]) is not bool:
+            raise ValueError("policy active must be a boolean")
         return self.build(account, "set_policy", identifier(policy), _struct(
             profile=identifier(data["profile"]), min_score=scval.to_uint32(data["min_score"]),
             max_age_ledgers=scval.to_uint32(data["max_age_ledgers"]), active=scval.to_bool(data["active"]),
         ))
+
+    def nominate_admin(self, account: Account, successor: str, expires_at: int) -> TransactionEnvelope:
+        return self.build(
+            account, "nominate_admin", scval.to_address(successor), scval.to_uint32(expires_at),
+        )
+
+    def accept_admin(self, account: Account, nomination_id: int) -> TransactionEnvelope:
+        return self.build(account, "accept_admin", scval.to_uint32(nomination_id))
+
+    def cancel_admin(self, account: Account, nomination_id: int) -> TransactionEnvelope:
+        return self.build(account, "cancel_admin", scval.to_uint32(nomination_id))
 
     def certify(
         self, account: Account, profile: str, subject: str, nonce: str, evaluation: dict[str, Any]
