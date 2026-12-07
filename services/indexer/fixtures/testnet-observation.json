@@ -1,0 +1,95 @@
+{
+  "network": "testnet",
+  "contract": "CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR",
+  "first_ledger": 6113850,
+  "indexed_through": 6113852,
+  "gap": null,
+  "events": [
+    {
+      "contractId": "CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR",
+      "id": "0026258785802665984-0000000000",
+      "ledger": 6113850,
+      "ledgerClosedAt": "2026-12-06T21:34:59Z",
+      "operationIndex": 0,
+      "topic": [
+        "AAAADwAAAAljZXJ0aWZpZWQAAAA=",
+        "AAAADQAAACCYUx7ud7/iNGPAJnStnmJxIIb9GLCk57U/QhzpwJJgrw==",
+        "AAAAEgAAAAAAAAAAcjRMWrhlueK9TILyH8E1Olgu5h+KHdwyMJw5DYoB9iY="
+      ],
+      "transactionIndex": 4,
+      "txHash": "74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f",
+      "type": "contract",
+      "value": "AAAAEQAAAAEAAAACAAAADwAAAAdwcm9maWxlAAAAAA0AAAAgjqJ9nF0mNrkumjvNMFZt+8SWNfjwaeRW0RTzZQwbgrMAAAAPAAAABXNjb3JlAAAAAAAAAwAAAAQ="
+    }
+  ],
+  "storage": {
+    "network": "testnet",
+    "contract": "CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR",
+    "observed_ledger": 6126689,
+    "entries": [
+      {
+        "kind": "wasm",
+        "key": "AAAABz6+NVbtRvLx7M31JziiXGEYGNZpXIQ6BMZwkTZnG/7J",
+        "status": "live",
+        "live_until_ledger": 6234803,
+        "remaining_ledgers": 108114,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "instance",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABQAAAAB",
+        "status": "live",
+        "live_until_ledger": 6234804,
+        "remaining_ledgers": 108115,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "model",
+        "identifier": "002f85d1f70b216c6111135f1852e669cfb0b0435b21239bebf58d1b1d47313d",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABAAAAABAAAAAgAAAA8AAAAFTW9kZWwAAAAAAAANAAAAIAAvhdH3CyFsYRETXxhS5mnPsLBDWyEjm+v1jRsdRzE9AAAAAQ==",
+        "status": "live",
+        "live_until_ledger": 6234805,
+        "remaining_ledgers": 108116,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "benchmark",
+        "identifier": "5a76f5610242a39da6b0443c2cbaaf7ac148f0600a9fb396d6dd6330a8e658c0",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABAAAAABAAAAAgAAAA8AAAAJQmVuY2htYXJrAAAAAAAADQAAACBadvVhAkKjnaawRDwsuq96wUjwYAqfs5bW3WMwqOZYwAAAAAE=",
+        "status": "live",
+        "live_until_ledger": 6234806,
+        "remaining_ledgers": 108117,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "profile",
+        "identifier": "8ea27d9c5d2636b92e9a3bcd30566dfbc49635f8f069e456d114f3650c1b82b3",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABAAAAABAAAAAgAAAA8AAAAHUHJvZmlsZQAAAAANAAAAII6ifZxdJja5Lpo7zTBWbfvEljX48GnkVtEU82UMG4KzAAAAAQ==",
+        "status": "live",
+        "live_until_ledger": 6234807,
+        "remaining_ledgers": 108118,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "policy",
+        "identifier": "3318e52c6d937d7a3ad4e8126607fdb3574e69110038d8ae18178c0a58be1404",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABAAAAABAAAAAgAAAA8AAAAGUG9saWN5AAAAAAANAAAAIDMY5Sxtk316OtToEmYH/bNXTmkRADjYrhgXjApYvhQEAAAAAQ==",
+        "status": "live",
+        "live_until_ledger": 6234808,
+        "remaining_ledgers": 108119,
+        "unsigned_build_command": null
+      },
+      {
+        "kind": "certificate",
+        "identifier": "98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af",
+        "key": "AAAABgAAAAGlmmTOTz0G40iqUnib9ilbNQgzj8zwui1fAp/lL/UZpgAAABAAAAABAAAAAgAAAA8AAAALQ2VydGlmaWNhdGUAAAAADQAAACCYUx7ud7/iNGPAJnStnmJxIIb9GLCk57U/QhzpwJJgrwAAAAE=",
+        "status": "live",
+        "live_until_ledger": 6234809,
+        "remaining_ledgers": 108120,
+        "unsigned_build_command": null
+      }
+    ],
+    "transactions_submitted": 0,
+    "note": "Missing entries are ambiguous; no automatic restore or submission. Simulate and review unsigned XDR, fees and footprint before signing."
+  }
+}

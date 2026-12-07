@@ -26,3 +26,7 @@ After initializing and syncing a database, run `python services/indexer/api.py -
 - `GET /v1/events?certificate=HEX&kind=certified&after=EVENT_ID&limit=100`: optional filters, event-ID pagination and raw XDR metadata. `next_cursor: null` means no next page in the current snapshot.
 
 The API opens SQLite in read-only mode and binds to loopback only. It does not expose a signing or transaction endpoint. A deployment that exposes it publicly needs appropriate reverse-proxy rate limits, TLS and operational controls. A stale or incomplete index is never authorization evidence; query Soroban for policy validity.
+
+## Observed Testnet fixture
+
+`fixtures/testnet-observation.json` preserves a public `Certified` event retrieved from the reference deployment and a read-only storage observation. It is historical evidence, not a current status oracle. The regression suite replays the actual RPC event shape without network access. On 2026-12-07 the indexer successfully resumed through ledger 6113852; all seven receipt-derived storage keys were live at ledger 6126689. The independent CLI policy read returned true for the recorded subject. Live revocation and archived-state recovery are not claimed.

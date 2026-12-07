@@ -3,6 +3,7 @@ import sqlite3
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -16,10 +17,9 @@ class APITests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.path = Path(self.tmp.name) / "events.db"
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             self.index = Indexer(db, CONTRACT)
             self.index.sync(RPC(), 10)
-        self.index.db.close()
         self.server = server_for(self.path, port=0)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
@@ -56,7 +56,7 @@ class APITests(unittest.TestCase):
         self.assertEqual([e["kind"] for e in revoked["events"]], ["revoked"])
 
     def test_gap_visible(self):
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("INSERT INTO meta VALUES ('gap','retention lost')")
         _, body = self.request("/v1/events")
         self.assertEqual(body["status"]["gap"], "retention lost")

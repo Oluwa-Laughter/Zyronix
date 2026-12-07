@@ -1,8 +1,10 @@
 import base64
+import json
 import sqlite3
 import struct
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from indexer import Gap, Indexer, TESTNET, symbol
@@ -140,6 +142,18 @@ class Tests(unittest.TestCase):
             self.idx.sync(broken, 10, limit=1)
         self.assertEqual(self.idx.status()["event_count"], 0)
         self.assertIsNone(self.idx.status()["indexed_through"])
+
+    def test_real_stellar_event_fixture(self):
+        observed = json.loads((Path(__file__).parent / "fixtures/testnet-observation.json").read_text())
+        with closing(sqlite3.connect(":memory:")) as db:
+            idx = Indexer(db, observed["contract"])
+            rpc = RPC()
+            rpc.oldest, rpc.latest = 6113850, 6113852
+            rpc.events = observed["events"]
+            result = idx.sync(rpc, 6113850, window=1)
+            self.assertEqual(result["event_count"], 1)
+            self.assertEqual(idx.history("98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af")[0]["txHash"], "74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f")
+            self.assertEqual(idx.sync(rpc, window=2)["event_count"], 1)
 
     def test_wrong_database_contract(self):
         with self.assertRaises(ValueError):

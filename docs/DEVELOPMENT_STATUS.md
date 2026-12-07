@@ -37,3 +37,7 @@ Added receipt-driven, read-only TTL inspection and unsigned restore/extend plann
 ## Explorer trust boundaries and approved brand asset
 
 The explorer requires an independently supplied expected subject for policy verdicts, distinguishes arbitrary contract responses from the reference address, exposes evidence and nonce, and hides stale results on errors. Four new verdict tests passed on LAUGHTER; the existing three SDK tests and four website checks passed again. TypeScript compilation and the combined website/explorer build succeeded. The approved 320px folded-Z derivative was verified by SHA-256 and is copied into both static outputs. This is not a production trust oracle or a newly deployed website.
+
+## Live Testnet operational validation
+
+On 2026-12-07, LAUGHTER successfully queried the official Stellar Testnet RPC. A real `Certified` event at ledger 6113850 was indexed from transaction `74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f`; restart resumed through ledger 6113852 with one event and no continuity gap. At observed ledger 6126689, all seven receipt-derived entries were live (108114–108120 remaining ledgers). The existing CLI also returned `satisfied: true` for the recorded subject and policy, without signing or submitting a transaction. Public RPC evidence is retained in `services/indexer/fixtures/testnet-observation.json` and covered by a new regression test. The 19 indexer/API tests passed locally after this addition. No live revocation or archive/restore transaction was executed; issue #2 remains open.
