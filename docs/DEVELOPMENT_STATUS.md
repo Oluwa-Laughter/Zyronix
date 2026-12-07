@@ -25,3 +25,7 @@ Implemented a dependency-free SQLite event consumer under services/indexer, with
 ## Read-only history API
 
 Implemented loopback-only HTTP status and paginated/filterable event history endpoints over read-only SQLite snapshots. Five HTTP and database tests plus the 13 ingestion tests passed on LAUGHTER. No public deployment or live RPC ingestion is claimed.
+
+## Public protocol website
+
+Added a responsive static protocol website using the official palette, real documentation links, honest reference implementation scope, deployment evidence and developer quickstart. Four source tests passed and the dependency-free site built on LAUGHTER. The combined site/explorer build is wired into CI; browser visual review and public deployment remain outstanding. The approved logo asset is not yet in the repository.

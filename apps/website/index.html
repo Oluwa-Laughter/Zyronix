@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Zyronix is open-source, Stellar-native infrastructure for private AI evaluation and proof-backed capability policies.">
+<meta name="theme-color" content="#000000">
+<title>Zyronix — Private Intelligence. Public Proof.</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="shell nav">
+<a class="wordmark" href="./" aria-label="Zyronix home">ZYRONIX<span>.</span></a>
+<nav aria-label="Main navigation"><a href="#protocol">Protocol</a><a href="#developers">Developers</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a></nav>
+<a class="button compact" href="./explorer/">Explorer <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main">
+<section class="hero shell">
+<div class="hero-copy">
+<p class="eyebrow"><span class="dot"></span> OPEN SOURCE / STELLAR NATIVE</p>
+<h1>Private intelligence.<br><span>Public proof.</span></h1>
+<p class="lead">A verification layer for machine intelligence. Prove a defined AI evaluation without publishing model parameters or benchmark rows. Enforce the resulting capabilities directly in Soroban smart contracts.</p>
+<div class="actions"><a class="button" href="./explorer/">Explore a certificate <span aria-hidden="true">↗</span></a><a class="button secondary" href="#developers">Build with Zyronix</a></div>
+<p class="fine">Reference implementation · Stellar Testnet · Experimental, not audited</p>
+</div>
+<div class="hero-diagram" aria-label="Protocol flow: private witness, Groth16 proof, Stellar verification and on-chain policy">
+<div class="diagram-top"><span>PROTOCOL / 01</span><span>VERIFICATION FLOW</span></div>
+<div class="node"><span class="node-number">01</span><div><strong>Private witness</strong><small>Model + benchmark + salts</small></div><span class="node-tag">OFF CHAIN</span></div>
+<div class="connector" aria-hidden="true">↓</div>
+<div class="node"><span class="node-number">02</span><div><strong>Groth16 prover</strong><small>Commitments + score + proof</small></div><span class="node-tag">ARKWORKS</span></div>
+<div class="connector" aria-hidden="true">↓</div>
+<div class="node accent"><span class="node-number">03</span><div><strong>Native verifier</strong><small>BN254 pairing on Soroban</small></div><span class="node-tag">STELLAR</span></div>
+<div class="connector" aria-hidden="true">↓</div>
+<div class="node"><span class="node-number">04</span><div><strong>Trust policy</strong><small>Subject · profile · age · score</small></div><span class="node-tag">ON CHAIN</span></div>
+<div class="diagram-foot">No private witness is written to the ledger.</div>
+</div>
+</section>
+<div class="strip"><div class="shell strip-inner"><span>GROTH16 / BN254</span><span>STELLAR / SOROBAN</span><span>RUST / TYPESCRIPT / PYTHON</span><span>APACHE 2.0</span></div></div>
+<section class="shell section" id="protocol">
+<div class="section-head"><p class="eyebrow">01 / THE PROTOCOL</p><h2>From a claim to a<br>verifiable capability.</h2><p>AI claims are not proof. Zyronix binds a precisely defined evaluation to commitments and verifies the proof on Stellar.</p></div>
+<div class="grid">
+<article class="tile"><span class="tile-index">01</span><h3>Commit</h3><p>Register immutable model and benchmark commitments. Model and dataset owners authorize the evaluation profile.</p><span class="label">REGISTRY</span></article>
+<article class="tile"><span class="tile-index">02</span><h3>Prove</h3><p>Generate a Groth16 proof for the registered relation, binding the score to the subject, network, verifier and nonce.</p><span class="label">PRIVATE EVALUATION</span></article>
+<article class="tile"><span class="tile-index">03</span><h3>Verify</h3><p>Use Soroban’s native BN254 operations to verify the pairing equation. A successful proof can issue a subject-bound certificate.</p><span class="label">STELLAR NATIVE</span></article>
+<article class="tile"><span class="tile-index">04</span><h3>Enforce</h3><p>Call the contract's policy interface to evaluate the exact certificate, subject, profile, score, freshness and revocation.</p><span class="label">COMPOSABLE TRUST</span></article>
+</div>
+</section>
+<section class="shell section split" id="developers">
+<div><p class="eyebrow">02 / DEVELOPER INFRASTRUCTURE</p><h2>Build on evidence.</h2><p class="lead small">Integrate native contract verification into your application. The current reference circuit is intentionally small and reproducible.</p>
+<div class="resource-list">
+<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/whitepaper.md">Technical whitepaper <span>↗</span></a>
+<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/architecture.md">Protocol architecture <span>↗</span></a>
+<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/testnet.md">Testnet walkthrough <span>↗</span></a>
+<a href="https://github.com/Zyronix-protocol/Zyronix/tree/main/services/indexer">Event indexer and history API <span>↗</span></a>
+<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/CONTRIBUTING.md">Contributor guide <span>↗</span></a>
+</div></div>
+<div class="terminal"><div class="terminal-top"><span>LOCAL DEVELOPMENT</span><button type="button" id="copy" aria-describedby="copy-status">Copy commands</button></div>
+<pre><code id="commands">cargo test --workspace --locked
+cargo build --release --target wasm32v1-none -p zyronix-contract --locked
+npm ci
+npm test
+python3 -m unittest discover -s services/indexer -v
+npm run explorer</code></pre>
+<p id="copy-status" class="fine" role="status" aria-live="polite">Run from the repository root after installing the documented toolchains.</p>
+</div>
+</section>
+<section class="shell section" id="evidence">
+<div class="section-head"><p class="eyebrow">03 / IMPLEMENTATION EVIDENCE</p><h2>Inspectable by design.</h2><p>These are committed reference deployment receipts. Testnet can reset or archive older state; verify present availability through the explorer or RPC.</p></div>
+<div class="evidence-grid">
+<article class="tile"><span class="label">RECORDED TESTNET DEMO</span><h3>Proof-backed certification</h3><p>Reference deployment receipt records a valid proof, altered-score rejection in simulation, and a successful policy check.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/deployments/testnet.json">Inspect receipt ↗</a></article>
+<article class="tile"><span class="label">CONTRACT INTEGRATION</span><h3>Independent policy gate</h3><p>A separate contract exercised the typed Rust client against the reference verifier; the receipt records a wrong-subject rejection.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/deployments/policy-gate.json">Inspect receipt ↗</a></article>
+<article class="tile"><span class="label">REFERENCE LIMIT</span><h3>Four private rows</h3><p>The initial circuit proves binary classification on four labeled rows. It does not prove general AI intelligence, live execution, or dataset quality.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/SECURITY.md">Security boundaries ↗</a></article>
+</div></section>
+<section class="shell section" id="roadmap">
+<div class="section-head"><p class="eyebrow">04 / OPEN DEVELOPMENT</p><h2>Infrastructure, not hype.</h2><p>Each milestone is gated by functioning implementation, reproducible tests and documented security assumptions.</p></div>
+<div class="milestones">
+<div><span>GENESIS</span><strong>Reference verification</strong><p>Existing implementation; lifecycle hardening in progress.</p></div>
+<div><span>ATLAS</span><strong>Benchmark expansion</strong><p>Versioned profiles, larger relations and evaluation metrics.</p></div>
+<div><span>NEXUS</span><strong>Developer ecosystem</strong><p>SDKs, history API, website, explorer and evaluation studio.</p></div>
+<div><span>VEIL</span><strong>Advanced privacy</strong><p>Threshold claims and reviewed privacy boundaries.</p></div>
+<div><span>AUTONOMOUS</span><strong>Agent capabilities</strong><p>Explicit identity and model binding research.</p></div>
+<div><span>HORIZON</span><strong>Scale and readiness</strong><p>Performance, independent review and operations.</p></div>
+</div>
+<a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/ROADMAP.md">Read the engineering roadmap ↗</a>
+</section>
+<section class="shell cta"><div><p class="eyebrow">OPEN SOURCE / APACHE 2.0</p><h2>Help build verifiable intelligence.</h2><p>Cryptography, Stellar contracts, developer tools and independent review.</p></div><a class="button" href="https://github.com/Zyronix-protocol/Zyronix/issues">Find a contribution ↗</a></section>
+</main>
+<footer><div class="shell footer-inner"><span class="wordmark">ZYRONIX<span>.</span></span><p>Private Intelligence. Public Proof.</p><div><a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/SECURITY.md">Security</a><a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/LICENSE">Licence</a><a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a></div></div></footer>
+</body>
+</html>

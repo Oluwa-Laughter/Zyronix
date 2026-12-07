@@ -47,6 +47,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run explorer:build
+      - run: node --test apps/website/site.test.mjs
+      - run: npm run site:build
       - run: node dist/cli/main.js --help
   python:
     runs-on: ubuntu-latest

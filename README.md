@@ -31,6 +31,8 @@ cargo build --locked --release --target wasm32v1-none -p zyronix-contract
 npm ci
 npm test
 npm run explorer
+# Optional: public site with embedded explorer
+# npm run site
 
 python3 -m venv .venv
 .venv/bin/python -m pip install ./sdk/python
@@ -48,6 +50,7 @@ python3 -m venv .venv
 | [sdk/python](sdk/python) | Stellar RPC reads and unsigned Python transaction builders |
 | [cli](cli) | Lookup, certification and Testnet demo CLI |
 | [services/indexer](services/indexer) | Optional SQLite event ingestion and continuity tracking |
+| [apps/website](apps/website) | Branded public website; combined static build with explorer |
 | [explorer](explorer) | Read-only Testnet certificate and policy explorer |
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for onboarding and [SECURITY.md](SECURITY.md) for security reporting. Zyronix is distributed under the [Apache 2.0 license](LICENSE).
