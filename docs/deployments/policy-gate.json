@@ -1,0 +1,18 @@
+{
+  "network": "testnet",
+  "contract": "CAZZ5O3OOETWEDPULWC5JPCGNDHLI4N5WN6NQGCRFQ5U5BQKG7N5NYCG",
+  "wasm_sha256": "d88c397ad7b85a100b41cc08fe360ae35cda1be2f374c12689bd5b67c1ca7336",
+  "verifier": "CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR",
+  "policy": "3318e52c6d937d7a3ad4e8126607fdb3574e69110038d8ae18178c0a58be1404",
+  "certificate": "98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af",
+  "valid_subject_authorized": true,
+  "wrong_subject_authorized": false,
+  "upload": {
+    "hash": "a02aa78cdb83e05bc641562223003d155a69b11ce476c3da4af16d8d0428d2b6",
+    "ledger": 6113857
+  },
+  "deployment": {
+    "hash": "728e05d1dd172356521564ae41d90f1132ec438f3b3326c26572beb9586c36f6",
+    "ledger": 6113858
+  }
+}

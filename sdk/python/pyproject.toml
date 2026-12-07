@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zyronix-sdk"
+version = "0.1.0"
+description = "Stellar Soroban client for the Zyronix verification protocol"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+dependencies = ["stellar-sdk==17.0.1"]
+
+[tool.setuptools]
+packages = ["zyronix"]

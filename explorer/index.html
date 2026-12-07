@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Look up Zyronix benchmark certificates and check Stellar Testnet trust policies.">
+  <title>Zyronix Verification Explorer</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="shell header-inner">
+      <a class="brand" href="./" aria-label="Zyronix explorer home"><span class="mark" aria-hidden="true">Z</span>Zyronix</a>
+      <div class="header-links">
+        <span class="network"><i aria-hidden="true"></i> Stellar Testnet</span>
+        <a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Verification explorer</h1>
+      <p>Look up a private benchmark certificate and check whether it satisfies a trust policy on Stellar Testnet.</p>
+    </section>
+    <div class="layout">
+      <section class="panel search" aria-labelledby="lookup-title">
+        <div class="panel-heading">
+          <h2 id="lookup-title">Certificate lookup</h2>
+          <button type="button" class="text-button" id="sample">Load example</button>
+        </div>
+        <form id="lookup">
+          <label for="contract">Contract address</label>
+          <input id="contract" name="contract" required autocomplete="off" spellcheck="false" maxlength="56" placeholder="C…">
+          <label for="certificate">Certificate ID</label>
+          <input id="certificate" name="certificate" required autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 hexadecimal characters">
+          <label for="policy">Policy ID <span class="optional">Optional</span></label>
+          <input id="policy" name="policy" autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 hexadecimal characters">
+          <button class="primary" type="submit" id="submit">Check certificate</button>
+        </form>
+      </section>
+      <section class="panel result" aria-labelledby="result-title">
+        <div class="panel-heading result-heading">
+          <h2 id="result-title">Ledger result</h2>
+          <span class="tag" id="status" role="status" aria-live="polite">Ready</span>
+        </div>
+        <p class="message" id="message">Enter a contract address and certificate ID to read the ledger.</p>
+        <div id="details" hidden>
+          <div class="score">
+            <span class="score-label">Benchmark score</span>
+            <div><strong id="score"></strong><span class="denominator"> / 4</span></div>
+          </div>
+          <dl class="metadata">
+            <div><dt>Subject</dt><dd id="subject"></dd></div>
+            <div><dt>Profile</dt><dd id="profile"></dd></div>
+            <div><dt>Issued at ledger</dt><dd id="issued"></dd></div>
+            <div><dt>Certificate status</dt><dd id="certificate-status"></dd></div>
+          </dl>
+          <a id="transaction" class="transaction" hidden target="_blank" rel="noopener noreferrer">View certification transaction</a>
+        </div>
+      </section>
+    </div>
+    <footer>
+      <span>Live reads from Stellar RPC</span>
+      <a href="https://github.com/Zyronix-protocol/Zyronix/blob/feat/stellar-groth16/docs/architecture.md">Protocol architecture</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+import unittest
+from stellar_sdk import Account, StrKey, scval
+from zyronix import FR_MODULUS, ZyronixClient, identifier, proof_value, scalar
+
+
+class WireFormatTest(unittest.TestCase):
+    def test_canonical_fields_and_id_width(self):
+        self.assertEqual(scval.from_uint256(scalar(f"{FR_MODULUS - 1:064x}")), FR_MODULUS - 1)
+        with self.assertRaises(ValueError):
+            scalar(f"{FR_MODULUS:064x}")
+        with self.assertRaises(ValueError):
+            identifier("zz" * 32)
+        with self.assertRaises(ValueError):
+            identifier("aa" * 31)
+
+    def test_proof_wire_width_and_struct_order(self):
+        value = proof_value({"c": "33" * 64, "b": "22" * 128, "a": "11" * 64})
+        self.assertEqual(scval.to_native(value), {"a": b"\x11" * 64, "b": b"\x22" * 128, "c": b"\x33" * 64})
+        with self.assertRaises(ValueError):
+            proof_value({"a": "11" * 64, "b": "22" * 64, "c": "33" * 64})
+
+    def test_build_certificate_argument_order(self):
+        public_key = StrKey.encode_ed25519_public_key(bytes(32))
+        client = ZyronixClient(StrKey.encode_contract(bytes(32)), public_key)
+        envelope = client.certify(
+            Account(public_key, 0), "01" * 32, public_key, "02" * 32,
+            {"score": 4, "evidence": "00" * 32, "proof": {"a": "11" * 64, "b": "22" * 128, "c": "33" * 64}},
+        )
+        call = envelope.transaction.operations[0].host_function.invoke_contract
+        self.assertEqual(call.function_name.sc_symbol, b"certify")
+        self.assertEqual(scval.to_native(call.args[0]), b"\x01" * 32)
+        self.assertEqual(scval.to_native(call.args[2]), 4)
+        self.assertEqual(scval.to_native(call.args[4]), b"\x02" * 32)
+
+
+if __name__ == "__main__":
+    unittest.main()

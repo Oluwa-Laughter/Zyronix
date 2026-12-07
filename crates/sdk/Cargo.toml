@@ -1,0 +1,12 @@
+[package]
+name = "zyronix-sdk"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+soroban-sdk.workspace = true
+
+[[example]]
+name = "policy_gate"
+crate-type = ["cdylib"]

@@ -1,0 +1,20 @@
+[package]
+name = "zyronix-contract"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk.workspace = true
+zyronix-sdk = { path = "../../crates/sdk" }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+zyronix-prover = { path = "../../crates/prover" }
+ark-bn254 = "0.5"
+ark-groth16 = "0.5"
+hex = "0.4"
+rand = "0.8"
