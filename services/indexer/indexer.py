@@ -54,6 +54,17 @@ def decode_id(topic):
     return raw[8:].hex()
 
 
+def event_ledger(event_id):
+    """Stellar RPC event cursors carry the ledger in the high 32 bits of the TOID."""
+    if not isinstance(event_id, str) or not re.fullmatch(r"[0-9]{19}-[0-9]{10}", event_id):
+        raise RuntimeError("Malformed event identity")
+    order, position = map(int, event_id.split("-"))
+    ledger = order >> 32
+    if not 0 < ledger <= 0xFFFFFFFF or position > 0xFFFFFFFF:
+        raise RuntimeError("Event identity outside the Stellar ledger range")
+    return ledger
+
+
 class Indexer:
     def __init__(self, db, contract, network=TESTNET):
         if not re.fullmatch(r"C[A-Z2-7]{55}", contract):
@@ -156,15 +167,27 @@ class Indexer:
                     "topics": [[symbol("certified"), "*", "*"], [symbol("revoked"), "*"]]}]
         params = {"startLedger": first, "endLedger": end,
                   "filters": filters, "pagination": {"limit": limit}}
-        cursors = set()
+        cursor = None
+        last_event_id = None
         while True:
-            page = rpc("getEvents", params)
+            try:
+                page = rpc("getEvents", params)
+            except (RuntimeError, OSError):
+                # Preserve a sticky continuity error when retention changed during an RPC failure.
+                current = rpc("getHealth")
+                if current["oldestLedger"] > (last if last is not None else first) or current["latestLedger"] < end - 1:
+                    raise Gap("RPC history changed during event ingestion")
+                raise
             if page["oldestLedger"] > first or page["latestLedger"] < end - 1:
                 raise Gap("RPC history changed during event ingestion")
             events = page["events"]
             crossed = False
             for event in events:
                 ledger = event["ledger"]
+                eid = event["id"]
+                if event_ledger(eid) != ledger or (last_event_id is not None and eid < last_event_id):
+                    raise RuntimeError("RPC returned an event with inconsistent ledger or order")
+                last_event_id = eid
                 if ledger < first:
                     raise RuntimeError("RPC returned event before requested window")
                 if ledger >= end:
@@ -175,10 +198,12 @@ class Indexer:
                 self._store(event)
             if crossed or len(events) < limit:
                 break
-            cursor = page.get("cursor")
-            if not cursor or cursor in cursors:
+            next_cursor = page.get("cursor")
+            if not next_cursor or (cursor is not None and next_cursor <= cursor):
                 raise RuntimeError("RPC pagination did not advance")
-            cursors.add(cursor)
+            if event_ledger(next_cursor) > page["latestLedger"] or next_cursor < last_event_id:
+                raise RuntimeError("RPC pagination cursor disagrees with its events")
+            cursor = next_cursor
             # Stellar forbids combining a cursor with start/endLedger.
             params = {"filters": filters, "pagination": {"limit": limit, "cursor": cursor}}
         if ledger_hash(rpc, end - 1) != anchor:
@@ -202,7 +227,7 @@ class Indexer:
             raise RuntimeError("Unexpected event topics")
         certificate = decode_id(topics[1])
         eid, tx = event["id"], event["txHash"]
-        if not re.fullmatch(r"[0-9]{19}-[0-9]{10}", eid) or not re.fullmatch(r"[a-f0-9]{64}", tx):
+        if not re.fullmatch(r"[a-f0-9]{64}", tx):
             raise RuntimeError("Malformed event identity")
         # Keep the original XDR and metadata, not a reconstructed authorization claim.
         payload = json.dumps(event, sort_keys=True, separators=(",", ":"))

@@ -17,7 +17,7 @@ def event(ledger, number, kind="certified"):
     topics = [symbol(kind), base64.b64encode(struct.pack(">II", 13, 32) + bytes.fromhex(CERT)).decode()]
     if kind == "certified":
         topics.append("subject-xdr")
-    return {"id": f"{ledger:019}-{number:010}", "ledger": ledger, "type": "contract",
+    return {"id": f"{ledger << 32:019}-{number:010}", "ledger": ledger, "type": "contract",
             "contractId": CONTRACT, "topic": topics, "value": "raw-xdr", "txHash": "ab" * 32,
             "inSuccessfulContractCall": True}
 
@@ -132,6 +132,27 @@ class Tests(unittest.TestCase):
         with self.assertRaises(Gap):
             self.idx.sync(self.rpc, 10)
         self.assertEqual(self.idx.status()["event_count"], 0)
+
+    def test_rejects_inconsistent_cursor_ledger(self):
+        self.rpc.events[1]["id"] = event(11, 2)["id"]
+        with self.assertRaisesRegex(RuntimeError, "inconsistent ledger"):
+            self.idx.sync(self.rpc, 10)
+        self.assertEqual(self.idx.status()["event_count"], 0)
+        self.assertIsNone(self.idx.status()["indexed_through"])
+
+    def test_retention_loss_during_request_stays_a_gap(self):
+        self.idx.sync(self.rpc, 10, window=1)
+
+        def reset_during_fetch(method, params=None):
+            if method == "getEvents":
+                self.rpc.oldest = 12
+                raise RuntimeError("cursor no longer retained")
+            return self.rpc(method, params)
+
+        with self.assertRaisesRegex(Gap, "history changed"):
+            self.idx.sync(reset_during_fetch)
+        self.assertEqual(self.idx.status()["indexed_through"], 10)
+        self.assertEqual(self.idx.status()["event_count"], 2)
 
     def test_rpc_failure_rolls_back(self):
         def broken(method, params=None):
