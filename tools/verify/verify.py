@@ -61,11 +61,24 @@ def public_inputs(e):
             scalar(e["context"]),e["score"],scalar(e["evidence"])]
 
 
-def verify(key,evaluation):
+def atlas_inputs(e):
+    exact(e,("model_commitment","benchmark_commitment","context","minimum_correct","evidence","proof"))
+    if type(e["minimum_correct"]) is not int or not 1<=e["minimum_correct"]<=16:
+        raise ValueError("Atlas minimum must be an integer 1..16")
+    return [scalar(e["model_commitment"]),scalar(e["benchmark_commitment"]),
+            scalar(e["context"]),e["minimum_correct"],scalar(e["evidence"])]
+
+
+def verify(key,evaluation,relation="reference"):
+    if relation=="reference":
+        inputs=public_inputs(evaluation)
+    elif relation=="atlas16-threshold":
+        inputs=atlas_inputs(evaluation)
+    else:
+        raise ValueError("unsupported relation")
     exact(key,("alpha","beta","gamma","delta","ic"))
     if not isinstance(key["ic"],list) or len(key["ic"])!=6:
         raise ValueError("reference key requires six IC points")
-    inputs=public_inputs(evaluation)
     proof=exact(evaluation["proof"],("a","b","c"))
     alpha,beta,gamma,delta=g1(key["alpha"]),g2(key["beta"]),g2(key["gamma"]),g2(key["delta"])
     pa,pb,pc=g1(proof["a"]),g2(proof["b"]),g1(proof["c"])
@@ -95,15 +108,16 @@ def read_json(path):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--relation",choices=("reference","atlas16-threshold"),default="reference")
     p.add_argument("key",type=Path)
     p.add_argument("evaluation",type=Path)
     args=p.parse_args()
     try:
-        valid=verify(read_json(args.key),read_json(args.evaluation))
+        valid=verify(read_json(args.key),read_json(args.evaluation),args.relation)
     except (OSError,ValueError,TypeError,KeyError):
         print(json.dumps({"valid":False,"error":"malformed_artifact","scope":"supplied_key_only"}))
         return 2
-    print(json.dumps({"valid":valid,"scope":"supplied_key_only","on_chain":False}))
+    print(json.dumps({"valid":valid,"scope":"supplied_key_only","relation":args.relation,"on_chain":False}))
     return 0 if valid else 1
 
 

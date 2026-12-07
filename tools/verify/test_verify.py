@@ -85,4 +85,29 @@ class ProofTests(unittest.TestCase):
         with self.assertRaises(ValueError): verify(k,self.e)
 
 
+class AtlasTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        base=ROOT/"fixtures"/"atlas16"
+        cls.key=read_json(base/"vk.json")
+        cls.e=read_json(base/"evaluation.json")
+
+    def test_actual_atlas_proof(self):
+        self.assertTrue(verify(self.key,self.e,"atlas16-threshold"))
+        self.assertNotIn("score",self.e)
+
+    def test_altered_threshold(self):
+        e=dict(self.e,minimum_correct=13)
+        self.assertFalse(verify(self.key,e,"atlas16-threshold"))
+        e=dict(self.e,minimum_correct=0)
+        with self.assertRaises(ValueError): verify(self.key,e,"atlas16-threshold")
+
+    def test_explicit_relation_and_key(self):
+        with self.assertRaises(ValueError): verify(self.key,self.e)
+        v1_key=read_json(ROOT/"fixtures"/"vk.json")
+        self.assertFalse(verify(v1_key,self.e,"atlas16-threshold"))
+        e=read_json(ROOT/"fixtures"/"evaluation.json")
+        with self.assertRaises(ValueError): verify(self.key,e,"atlas16-threshold")
+
+
 if __name__=="__main__": unittest.main()

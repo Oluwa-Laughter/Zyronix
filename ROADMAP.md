@@ -24,3 +24,5 @@ Prioritize issues [#1](https://github.com/Zyronix-protocol/Zyronix/issues/1), [#
 - Veil/Autonomous/Horizon: research and implementation targets, not deployed capabilities. See [scaling and research](docs/scaling.md).
 
 For each release, record exact test results and observed deployment state in [development status](docs/DEVELOPMENT_STATUS.md).
+
+Atlas progress: [Atlas16](docs/atlas.md) now proves a private correct count meeting a public bound over sixteen rows. The Rust and independent Python proof checks passed; versioned on-chain certification and measured ledger costs remain outstanding.

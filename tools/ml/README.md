@@ -23,3 +23,7 @@ To see local (unproven) accuracy, precision, recall and F1 explicitly:
 Only the count of correct predictions is proved in the current circuit; the other metrics are diagnostics. The evaluate command prints sensitive aggregate data, so do not redirect its output into public logs for confidential datasets. See [Testnet workflow](../../docs/testnet.md) for profile registration, context binding and proof submission. Never share private witnesses or salts.
 
 Tests: python3 -m unittest discover -s tools/ml -v
+
+## Atlas16 experiment
+
+Use `prepare-atlas` instead of `prepare` with exactly sixteen rows. See [Atlas16](../../docs/atlas.md). The v1 witness and Atlas witness are not interchangeable. The same CSV integer domain and private file creation rules apply.

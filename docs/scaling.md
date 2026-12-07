@@ -51,3 +51,7 @@ An agent passport should identify a subject, model version, benchmark profile, v
 ## Research exit criteria
 
 Each proposed workstream needs a formal relation, security assumptions, executable prototype, positive and adversarial tests, resource measurements, interoperability and migration strategy. A research document or frontend concept does not count as implementation. No Mainnet deployment is planned before independent review and governance readiness.
+
+## Implemented Atlas16 experiment
+
+The first larger threshold relation is now implemented and independently verified locally: sixteen rows, two ordered 192-bit chunks, domain-separated commitments, public minimum 1–16 and private correct count. Measured 2,127 constraints. This is an experimental off-chain relation, not a v1-compatible certificate profile. See [Atlas16](atlas.md) for reproduction and remaining integration requirements.

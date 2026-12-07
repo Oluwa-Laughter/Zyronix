@@ -17,3 +17,5 @@ Zyronix is Stellar-native zero-knowledge ML verification infrastructure, not a p
 - Read docs/README.md, docs/usage.md, docs/protocol-reference.md, docs/privacy.md, docs/stellar.md and docs/scaling.md when implementing a related component.
 - Run the fresh ML proof smoke script, ML, independent verifier and provenance suites for related changes. The descriptor and manifest establish local artifact integrity only; never label them ceremony verification.
 - Maintain CHANGELOG.md, contribution instructions and reproducible documentation. Keep evidence distinct from research and planned capabilities.
+
+- Atlas16 is a distinct experimental threshold relation. Never admit an Atlas key into the v1 exact-score certificate profile. Run both smoke scripts and the independent verifier suite for circuit changes. Preserve domain-separated commitments and explicit relation semantics.

@@ -23,6 +23,26 @@ fn main() {
 fn run() -> Result<(), Box<dyn Error>> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["atlas-describe"] => {
+            println!("{}", serde_json::to_string(&zyronix_prover::atlas::constraint_counts()?)?);
+        }
+        ["atlas-setup", key_file] => {
+            let key = zyronix_prover::atlas::setup(&mut OsRng)?;
+            let file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(key_file)?;
+            let mut writer = BufWriter::new(file);
+            key.serialize_compressed(&mut writer)?;
+            writer.flush()?;
+            println!("{}", serde_json::to_string(&verifying_key(&key))?);
+        }
+        ["atlas-commitments", witness_file] => {
+            let witness: zyronix_prover::atlas::AtlasWitness = serde_json::from_reader(BufReader::new(File::open(witness_file)?))?;
+            println!("{}", serde_json::to_string(&zyronix_prover::atlas::commitments(&witness)?)?);
+        }
+        ["atlas-prove", key_file, witness_file, context, minimum] => {
+            let key = ark_groth16::ProvingKey::deserialize_compressed(BufReader::new(File::open(key_file)?))?;
+            let witness: zyronix_prover::atlas::AtlasWitness = serde_json::from_reader(BufReader::new(File::open(witness_file)?))?;
+            println!("{}", serde_json::to_string(&zyronix_prover::atlas::prove(&key, &witness, parse_field(context)?, minimum.parse()?, &mut OsRng)?)?);
+        }
         ["describe"] => {
             println!("{}", serde_json::to_string(&constraint_description()?)?);
         }
@@ -71,7 +91,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             let witness: Witness = serde_json::from_reader(BufReader::new(File::open(witness_file)?))?;
             println!("{}", serde_json::to_string(&prove(&key, &witness, parse_field(context)?, &mut OsRng)?)?);
         }
-        _ => return Err("usage: zyronix-prover <describe | key-info KEY | setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX>".into()),
+        _ => return Err("usage: zyronix-prover <atlas-describe | atlas-setup KEY | atlas-commitments WITNESS | atlas-prove KEY WITNESS CONTEXT_HEX MINIMUM | describe | key-info KEY | setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX>".into()),
     }
     Ok(())
 }

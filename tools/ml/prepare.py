@@ -104,10 +104,10 @@ def private_write(path, value):
         handle.write("\n")
 
 
-def prepare(m, rows, path):
+def prepare(m, rows, path, expected_rows=4):
     m = model(m)
-    if len(rows) != 4:
-        raise ValueError("reference circuit requires exactly four benchmark rows")
+    if expected_rows not in (4, 16) or len(rows) != expected_rows:
+        raise ValueError("benchmark row count does not match selected relation")
     a, b = salt(), salt()
     while a == b:
         b = salt()
@@ -124,6 +124,10 @@ def main():
     witness.add_argument("model", type=Path)
     witness.add_argument("benchmark", type=Path)
     witness.add_argument("output", type=Path)
+    atlas = sub.add_parser("prepare-atlas", help="write a private 16-row experimental threshold witness")
+    atlas.add_argument("model", type=Path)
+    atlas.add_argument("benchmark", type=Path)
+    atlas.add_argument("output", type=Path)
     report = sub.add_parser("evaluate", help="explicitly reveal local metrics to stdout; not a proof")
     report.add_argument("model", type=Path)
     report.add_argument("dataset", type=Path)
@@ -131,8 +135,9 @@ def main():
         args = p.parse_args()
         if args.command == "train":
             private_write(args.output, fit(read_rows(args.training, MAX_TRAIN)))
-        elif args.command == "prepare":
-            prepare(model(json.loads(args.model.read_text())), read_rows(args.benchmark, 4), args.output)
+        elif args.command in ("prepare", "prepare-atlas"):
+            size = 16 if args.command == "prepare-atlas" else 4
+            prepare(model(json.loads(args.model.read_text())), read_rows(args.benchmark, size), args.output, size)
         else:
             print(json.dumps(metrics(model(json.loads(args.model.read_text())), read_rows(args.dataset, MAX_TRAIN)), indent=2))
         return 0

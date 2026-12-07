@@ -54,3 +54,7 @@ Added `describe` to export the actual setup-mode R1CS matrices and `key-info` to
 ## Developer documentation expansion
 
 Added a detailed root overview and quickstart, product requirements and acceptance gates, contributor guide, documentation navigation, protocol interface/error reference, privacy threat model, Stellar integration guide, scaling research agenda, repository governance, code of conduct, support guidance, changelog and PR/issue templates. Existing architecture, security, roadmap and agent instructions were extended rather than replacing the reference protocol semantics. Future circuit sizes, privacy metrics and agent passports remain explicitly proposed.
+
+## Atlas16 hidden-score experiment
+
+Implemented separate sixteen-row Groth16 threshold relation, domain-separated two-chunk dataset commitment and bounded comparison with private exact score. Actual measured shape: 2,127 constraints, 2,107 witness variables and six instance variables. Rust prover suite 8/8, ML suite 11/11, independent verifier suite 13/13, provenance 10/10 passed on LAUGHTER. Both fresh proof smoke scripts passed, including independent verification, wrong-key rejection across the two relations, unsatisfied threshold rejection and v1 setup integrity. Added native Soroban host interoperability test to the Rust CI suite; its CI result is pending at commit time. No Atlas deployment, certification or production readiness claimed. The v1 contract implementation is unchanged.

@@ -84,6 +84,15 @@ class Tests(unittest.TestCase):
         with self.assertRaises(FileExistsError): prepare(self.model,self.rows,path)
         with self.assertRaises(ValueError): prepare(self.model,self.rows[:3],self.root/"invalid")
 
+    def test_atlas_witness_size(self):
+        path=self.root/"atlas.secret"
+        prepare(self.model,self.rows*4,path,16)
+        self.assertEqual(len(json.loads(path.read_text())["rows"]),16)
+        with self.assertRaises(ValueError):
+            prepare(self.model,self.rows*4,self.root/"v1.secret")
+        with self.assertRaises(ValueError):
+            prepare(self.model,self.rows,self.root/"atlas-invalid.secret",16)
+
     def test_symlink_not_overwritten(self):
         original=self.root/"original"
         original.write_text("unchanged")

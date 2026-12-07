@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 SOURCES = ("Cargo.toml", "Cargo.lock", "rust-toolchain.toml",
-           "crates/prover/Cargo.toml", "crates/prover/src/lib.rs", "crates/prover/src/main.rs")
+           "crates/prover/Cargo.toml", "crates/prover/src/lib.rs", "crates/prover/src/main.rs", "crates/prover/src/atlas.rs")
 PUBLIC_INPUTS = ["model_commitment", "benchmark_commitment", "context", "score", "evidence"]
 VERSION = "zyronix-setup-manifest-v1"
 HEX64 = re.compile(r"[a-f0-9]{64}")

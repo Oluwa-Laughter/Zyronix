@@ -12,3 +12,5 @@ Install in a separate environment:
 Exit 0: pairing equation accepted; 1: well-formed but invalid proof; 2: malformed artifact. Public JSON only. Never send the witness or proving key to this verifier. The fixtures are generated with a local development setup; their key must not be admitted to a production profile.
 
 References: [CAP-0074](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0074.md), [py_ecc](https://github.com/ethereum/py_ecc), [Groth16](https://eprint.iacr.org/2016/260).
+
+For the experimental Atlas16 relation, select `--relation atlas16-threshold`. It requires a public `minimum_correct` in 1–16 and does not accept a `score` field. See [Atlas16](../../docs/atlas.md). This is an explicit local proof format, not a v1 certificate claim.

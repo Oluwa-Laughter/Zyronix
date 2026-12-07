@@ -298,3 +298,59 @@ fn writes_reject_missing_authorization() {
         .try_disable_profile(&BytesN::from_array(&env, &[1; 32]))
         .is_err());
 }
+
+#[test]
+fn atlas_threshold_proof_native_host_interoperability() {
+    use zyronix_prover::atlas::{self, AtlasWitness, ATLAS_ROWS};
+    let mut env = Env::default();
+    env.set_config(EnvTestConfig {
+        capture_snapshot_at_drop: false,
+    });
+    env.cost_estimate().budget().reset_unlimited();
+    env.mock_all_auths();
+    let admin = Address::generate(&env);
+    let contract = env.register(Zyronix, (&admin,));
+    let mut rows = [Row {
+        features: [0, 0],
+        label: false,
+    }; ATLAS_ROWS];
+    rows[0].label = true; // 15 correct; prove only a threshold of 12.
+    let witness = AtlasWitness {
+        weights: [0, 0],
+        bias: 0,
+        threshold: 1,
+        rows,
+        model_salt: std::format!("{:064x}", 17),
+        benchmark_salt: std::format!("{:064x}", 19),
+    };
+    let pk = atlas::setup(&mut StdRng::seed_from_u64(701)).unwrap();
+    let context_hex = std::format!("{:064x}", 7);
+    let e = atlas::prove(
+        &pk,
+        &witness,
+        parse_field(&context_hex).unwrap(),
+        12,
+        &mut StdRng::seed_from_u64(702),
+    )
+    .unwrap();
+    let vk = key(&env, &verifying_key(&pk));
+    let proof = Proof {
+        a: bytes(&env, &e.proof.a),
+        b: bytes(&env, &e.proof.b),
+        c: bytes(&env, &e.proof.c),
+    };
+    let inputs = [
+        scalar(&env, &e.model_commitment),
+        scalar(&env, &e.benchmark_commitment),
+        scalar(&env, &e.context),
+        U256::from_u32(&env, e.minimum_correct),
+        scalar(&env, &e.evidence),
+    ];
+    env.as_contract(&contract, || {
+        assert!(verifier::validate_key(&env, &vk).is_ok());
+        assert_eq!(verifier::verify(&env, &vk, &proof, &inputs), Ok(true));
+        let mut altered = inputs.clone();
+        altered[3] = U256::from_u32(&env, 13);
+        assert_eq!(verifier::verify(&env, &vk, &proof, &altered), Ok(false));
+    });
+}

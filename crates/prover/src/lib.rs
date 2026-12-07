@@ -18,7 +18,10 @@ use ark_relations::r1cs::{ConstraintSynthesizer, ConstraintSystemRef, SynthesisE
 use rand::{CryptoRng, RngCore};
 use serde::{Deserialize, Serialize};
 
+pub mod atlas;
+
 pub const ROWS: usize = 4;
+const REFERENCE_WITNESS_VARIABLES: usize = 1630;
 const MODEL: u64 = 1;
 const BENCHMARK: u64 = 2;
 const EVIDENCE: u64 = 3;
@@ -317,6 +320,19 @@ pub fn constraint_description() -> Result<serde_json::Value, SynthesisError> {
     }))
 }
 
+fn check_key_shape(key: &ProvingKey<Bn254>, witnesses: usize) -> Result<(), &'static str> {
+    let variables = witnesses + 6;
+    if key.vk.gamma_abc_g1.len() != 6
+        || key.l_query.len() != witnesses
+        || key.a_query.len() != variables
+        || key.b_g1_query.len() != variables
+        || key.b_g2_query.len() != variables
+    {
+        return Err("proving key shape differs from selected relation");
+    }
+    Ok(())
+}
+
 /// Generate a circuit-specific setup. Production operators need a reviewed ceremony.
 pub fn setup(rng: &mut (impl RngCore + CryptoRng)) -> Result<ProvingKey<Bn254>, SynthesisError> {
     let example = BenchmarkCircuit::new(
@@ -356,6 +372,7 @@ pub fn prove(
     context: Fr,
     rng: &mut (impl RngCore + CryptoRng),
 ) -> Result<Evaluation, Box<dyn std::error::Error>> {
+    check_key_shape(key, REFERENCE_WITNESS_VARIABLES)?;
     let circuit = BenchmarkCircuit::from_witness(witness, context)?;
     let inputs = circuit.inputs;
     let proof = Groth16::<Bn254>::create_random_proof_with_reduction(circuit, key, rng)?;
@@ -419,6 +436,16 @@ mod tests {
             wrong.generate_constraints(cs.clone()).unwrap();
             assert!(!cs.is_satisfied().unwrap(), "input {index}");
         }
+    }
+
+    #[test]
+    fn reference_key_shape_matches_descriptor() {
+        let shape = constraint_description().unwrap();
+        assert_eq!(
+            shape["witness_variables"].as_u64().unwrap() as usize,
+            REFERENCE_WITNESS_VARIABLES
+        );
+        assert_eq!(shape["instance_variables"], 6);
     }
 
     #[test]

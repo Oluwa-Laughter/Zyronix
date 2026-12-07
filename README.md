@@ -53,7 +53,8 @@ The model and benchmark owners register salted commitments. The administrator an
 | History indexer/API | Python + SQLite | Checkpointed Certified/Revoked ingestion; read-only API |
 | Storage maintenance | Python + Stellar CLI | Read-only TTL inspection, unsigned renewal/restore planning |
 | Website and explorer | HTML/CSS/TypeScript | Local static builds, reference Testnet inspection |
-| Larger models, hidden score, agent passports | Planned | Require new reviewed relations and integration evidence |
+| Atlas16 threshold circuit | Rust / Python | Experimental 16-row private-score proof; not yet certified on-chain |
+| Larger neural models, agent passports | Planned | Require new reviewed relations and integration evidence |
 
 The independent verifier checks a supplied key and evaluation; it cannot decide whether the key is trustworthy. Local diagnostic metrics are not proof claims. The indexer is not a source of authorization.
 
@@ -81,6 +82,8 @@ python3 -c 'import json; d=json.load(open("/tmp/zyronix-constraints.json")); pri
 The measured reference descriptor contains 1,636 constraints, six instance variables (including the constant-one slot) and 1,630 witness variables. Counts and matrix hashes are specific to the pinned implementation.
 
 [Full local workflow, private artifacts and CLI usage](docs/usage.md).
+
+Try the separate experimental [Atlas16 hidden-score relation](docs/atlas.md): `bash scripts/atlas-proof-smoke.sh target/debug/zyronix-prover`. It proves a public threshold over sixteen private benchmark rows without exporting the exact score. It is not compatible with v1 certificate semantics.
 
 ## Stellar Testnet
 

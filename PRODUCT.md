@@ -88,3 +88,7 @@ Measure reproducible successful/negative proofs, independent verification agreem
 ## Release gates
 
 A reference release needs passing test suites, verified deployment evidence, accurate specifications, known limitations, and reviewable contribution instructions. A production release additionally requires independent circuit and verifier review, trusted-setup verification, profile governance, secure administration, storage recovery, monitoring and a documented incident response process.
+
+## Experimental Atlas extension
+
+Atlas16 is a working local sixteen-row threshold-proof relation with independent verification. Its exact count is private and its public threshold has different semantics from v1 score. It cannot be admitted into v1 certification; reviewed versioned profile/policy support is still required. See [Atlas16 specification](docs/atlas.md).
