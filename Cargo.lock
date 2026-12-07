@@ -2489,6 +2489,7 @@ dependencies = [
  "ark-groth16",
  "hex",
  "rand",
+ "serde_json",
  "soroban-sdk",
  "zyronix-prover",
  "zyronix-sdk",
@@ -2505,10 +2506,12 @@ dependencies = [
  "ark-r1cs-std",
  "ark-relations",
  "ark-serialize 0.5.0",
+ "ed25519-dalek",
  "hex",
  "rand",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

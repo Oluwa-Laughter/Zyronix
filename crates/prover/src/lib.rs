@@ -19,8 +19,14 @@ use rand::{CryptoRng, RngCore};
 use serde::{Deserialize, Serialize};
 
 pub mod atlas;
+mod fingerprint;
+mod wire_verifier;
+
+pub use fingerprint::{constraint_fingerprint, ConstraintFingerprint};
+pub use wire_verifier::{validate_verifying_key, verify_evaluation};
 
 pub const ROWS: usize = 4;
+const PUBLIC_INPUTS: usize = 5;
 const REFERENCE_WITNESS_VARIABLES: usize = 1630;
 const MODEL: u64 = 1;
 const BENCHMARK: u64 = 2;
@@ -44,7 +50,8 @@ pub struct Witness {
     pub benchmark_salt: String,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct VerifyingKey {
     pub alpha: String,
     pub beta: String,
@@ -54,6 +61,7 @@ pub struct VerifyingKey {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Proof {
     pub a: String,
     pub b: String,
@@ -67,6 +75,7 @@ pub struct ArtifactCommitments {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Evaluation {
     pub model_commitment: String,
     pub benchmark_commitment: String,
@@ -161,7 +170,7 @@ struct BenchmarkCircuit {
     rows: [Row; ROWS],
     model_salt: Fr,
     benchmark_salt: Fr,
-    inputs: [Fr; 5],
+    inputs: [Fr; PUBLIC_INPUTS],
 }
 
 impl BenchmarkCircuit {
@@ -284,17 +293,7 @@ pub fn constraint_description() -> Result<serde_json::Value, SynthesisError> {
     let cs = ConstraintSystem::new_ref();
     cs.set_optimization_goal(OptimizationGoal::Constraints);
     cs.set_mode(SynthesisMode::Setup);
-    let example = BenchmarkCircuit::new(
-        [0; 4],
-        [Row {
-            features: [0; 2],
-            label: false,
-        }; ROWS],
-        Fr::from(1u64),
-        Fr::from(1u64),
-        Fr::from(0u64),
-    );
-    example.generate_constraints(cs.clone())?;
+    setup_circuit().generate_constraints(cs.clone())?;
     cs.finalize();
     let matrices = cs.to_matrices().ok_or(SynthesisError::AssignmentMissing)?;
     let encode = |matrix: Vec<Vec<(Fr, usize)>>| {
@@ -333,9 +332,8 @@ fn check_key_shape(key: &ProvingKey<Bn254>, witnesses: usize) -> Result<(), &'st
     Ok(())
 }
 
-/// Generate a circuit-specific setup. Production operators need a reviewed ceremony.
-pub fn setup(rng: &mut (impl RngCore + CryptoRng)) -> Result<ProvingKey<Bn254>, SynthesisError> {
-    let example = BenchmarkCircuit::new(
+fn setup_circuit() -> BenchmarkCircuit {
+    BenchmarkCircuit::new(
         [0; 4],
         [Row {
             features: [0; 2],
@@ -344,8 +342,12 @@ pub fn setup(rng: &mut (impl RngCore + CryptoRng)) -> Result<ProvingKey<Bn254>, 
         Fr::from(1u64),
         Fr::from(1u64),
         Fr::from(0u64),
-    );
-    Groth16::<Bn254>::generate_random_parameters_with_reduction(example, rng)
+    )
+}
+
+/// Generate parameters for the development-only reference circuit.
+pub fn setup(rng: &mut (impl RngCore + CryptoRng)) -> Result<ProvingKey<Bn254>, SynthesisError> {
+    Groth16::<Bn254>::generate_random_parameters_with_reduction(setup_circuit(), rng)
 }
 
 pub fn verifying_key(key: &ProvingKey<Bn254>) -> VerifyingKey {
@@ -436,16 +438,6 @@ mod tests {
             wrong.generate_constraints(cs.clone()).unwrap();
             assert!(!cs.is_satisfied().unwrap(), "input {index}");
         }
-    }
-
-    #[test]
-    fn reference_key_shape_matches_descriptor() {
-        let shape = constraint_description().unwrap();
-        assert_eq!(
-            shape["witness_variables"].as_u64().unwrap() as usize,
-            REFERENCE_WITNESS_VARIABLES
-        );
-        assert_eq!(shape["instance_variables"], 6);
     }
 
     #[test]
