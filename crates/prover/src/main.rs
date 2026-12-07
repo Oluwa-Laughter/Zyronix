@@ -6,10 +6,12 @@ use std::{
     env,
     error::Error,
     fs::{File, OpenOptions},
-    io::{BufReader, BufWriter, Write},
+    io::{BufRead, BufReader, BufWriter, Write},
     os::unix::fs::OpenOptionsExt,
 };
-use zyronix_prover::{commitments, parse_field, prove, setup, verifying_key, Row, Witness};
+use zyronix_prover::{
+    commitments, constraint_description, parse_field, prove, setup, verifying_key, Row, Witness,
+};
 
 fn main() {
     if let Err(error) = run() {
@@ -21,6 +23,17 @@ fn main() {
 fn run() -> Result<(), Box<dyn Error>> {
     let args = env::args().skip(1).collect::<Vec<_>>();
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["describe"] => {
+            println!("{}", serde_json::to_string(&constraint_description()?)?);
+        }
+        ["key-info", key_file] => {
+            let mut reader = BufReader::new(File::open(key_file)?);
+            let key = ark_groth16::ProvingKey::deserialize_compressed(&mut reader)?;
+            if !reader.fill_buf()?.is_empty() {
+                return Err("trailing bytes after proving key".into());
+            }
+            println!("{}", serde_json::to_string(&verifying_key(&key))?);
+        }
         ["setup", key_file] => {
             let key = setup(&mut OsRng)?;
             let file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(key_file)?;
@@ -58,7 +71,7 @@ fn run() -> Result<(), Box<dyn Error>> {
             let witness: Witness = serde_json::from_reader(BufReader::new(File::open(witness_file)?))?;
             println!("{}", serde_json::to_string(&prove(&key, &witness, parse_field(context)?, &mut OsRng)?)?);
         }
-        _ => return Err("usage: zyronix-prover <setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX>".into()),
+        _ => return Err("usage: zyronix-prover <describe | key-info KEY | setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX>".into()),
     }
     Ok(())
 }

@@ -25,3 +25,18 @@ PY
 if [ -n "${ZYRONIX_VERIFY_PYTHON:-}" ]; then
   "$ZYRONIX_VERIFY_PYTHON" tools/verify/verify.py "$work/vk.json" "$work/evaluation.json"
 fi
+
+"$prover" describe > "$work/r1cs-a.json"
+"$prover" describe > "$work/r1cs-b.json"
+cmp "$work/r1cs-a.json" "$work/r1cs-b.json"
+"$prover" key-info "$work/key.secret" > "$work/key-info.json"
+cmp "$work/vk.json" "$work/key-info.json"
+python3 tools/provenance/manifest.py create --prover "$prover" --vk "$work/vk.json" --pk "$work/key.secret" > "$work/manifest.json"
+python3 tools/provenance/manifest.py verify --prover "$prover" --vk "$work/vk.json" --pk "$work/key.secret" --manifest "$work/manifest.json"
+cp "$work/key.secret" "$work/trailing.secret"
+printf x >> "$work/trailing.secret"
+if "$prover" key-info "$work/trailing.secret" >/dev/null 2>&1; then
+  echo "ERROR: key-info accepted trailing bytes" >&2
+  exit 1
+fi
+echo "Constraint descriptor and setup integrity checks passed."

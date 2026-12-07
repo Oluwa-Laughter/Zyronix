@@ -8,3 +8,9 @@ __pycache__/
 *.secret
 /sdk/python/build/
 /contracts/zyronix/test_snapshots/
+
+/.venv-verify/
+/private/
+*.db
+*.db-wal
+*.db-shm

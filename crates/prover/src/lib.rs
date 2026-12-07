@@ -274,6 +274,49 @@ impl ConstraintSynthesizer<Fr> for BenchmarkCircuit {
     }
 }
 
+/// Export the public R1CS shape using the same setup mode and optimization
+/// goal as Arkworks Groth16. This contains no witness assignments or setup secrets.
+pub fn constraint_description() -> Result<serde_json::Value, SynthesisError> {
+    use ark_relations::r1cs::{ConstraintSystem, OptimizationGoal, SynthesisMode};
+    let cs = ConstraintSystem::new_ref();
+    cs.set_optimization_goal(OptimizationGoal::Constraints);
+    cs.set_mode(SynthesisMode::Setup);
+    let example = BenchmarkCircuit::new(
+        [0; 4],
+        [Row {
+            features: [0; 2],
+            label: false,
+        }; ROWS],
+        Fr::from(1u64),
+        Fr::from(1u64),
+        Fr::from(0u64),
+    );
+    example.generate_constraints(cs.clone())?;
+    cs.finalize();
+    let matrices = cs.to_matrices().ok_or(SynthesisError::AssignmentMissing)?;
+    let encode = |matrix: Vec<Vec<(Fr, usize)>>| {
+        matrix
+            .into_iter()
+            .map(|row| {
+                row.into_iter()
+                    .map(|(coefficient, index)| (index, field_hex(coefficient)))
+                    .collect::<Vec<_>>()
+            })
+            .collect::<Vec<_>>()
+    };
+    Ok(serde_json::json!({
+        "format": "zyronix-r1cs-v1",
+        "field_modulus": hex::encode(Fr::MODULUS.to_bytes_be()),
+        "public_inputs": ["model_commitment", "benchmark_commitment", "context", "score", "evidence"],
+        "instance_variables": matrices.num_instance_variables,
+        "witness_variables": matrices.num_witness_variables,
+        "constraints": matrices.num_constraints,
+        "a": encode(matrices.a),
+        "b": encode(matrices.b),
+        "c": encode(matrices.c),
+    }))
+}
+
 /// Generate a circuit-specific setup. Production operators need a reviewed ceremony.
 pub fn setup(rng: &mut (impl RngCore + CryptoRng)) -> Result<ProvingKey<Bn254>, SynthesisError> {
     let example = BenchmarkCircuit::new(
