@@ -1,59 +1,177 @@
-# Zyronix Protocol
+<p align="center"><img src="assets/brand/zyronix.webp" width="144" height="144" alt="Zyronix folded-Z logo"></p>
 
-<img src="assets/brand/zyronix.webp" width="160" height="160" alt="Zyronix approved folded-Z logo">
+<h1 align="center">Zyronix Protocol</h1>
+<p align="center"><strong>Private Intelligence. Public Proof.</strong></p>
+<p align="center">Open-source, Stellar-native infrastructure for verifiable machine intelligence.</p>
 
-**Private Intelligence. Public Proof.**
+[![CI](https://github.com/Zyronix-protocol/Zyronix/actions/workflows/ci.yml/badge.svg)](https://github.com/Zyronix-protocol/Zyronix/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-FCA311.svg)](LICENSE)
 
-[Product](PRODUCT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Brand](docs/brand.md)
+[Documentation](docs/README.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Zyronix verifies private benchmark results on Stellar. A Soroban contract verifies an Arkworks Groth16 proof over BN254 using Stellar's native curve operations. The contract issues a certificate for a Stellar address. Other contracts can check that certificate against a trust policy.
+## What is Zyronix?
 
-This first release candidate demonstrates a binary classifier with two unsigned 8-bit features and four private, labeled benchmark rows. The proof binds the number of correct predictions to registered commitments. Model parameters and benchmark rows stay with the prover. The evaluation score, subject, commitments and certification metadata are public.
+Zyronix enables a developer to prove a precisely defined machine-learning evaluation without publicly revealing the model parameters or benchmark rows. A native Soroban verifier checks the Groth16 proof over BN254 and issues an address-bound certificate. Other Stellar smart contracts can enforce a policy against that certificate at the point of authorization.
+
+This is infrastructure, not a token, wallet, payment application, AI chatbot, or general-purpose model host. The software includes a local ML toolkit, an actual proving engine, an independently implemented verifier, on-chain registries and certification, cross-contract policy interfaces, developer SDKs, operational tooling, a history API and a branded website/explorer.
+
+**Maturity:** experimental reference implementation, tested locally and demonstrated on Stellar Testnet. No independent audit or production readiness claim. The reference circuit evaluates four rows of a two-feature unsigned integer binary classifier. Broader AI workloads require additional circuits and reviewed profiles.
+
+## Why this problem matters
+
+A model provider can claim 99% accuracy, but a consumer may have no access to the private model or evaluation set. Publishing either can expose intellectual property or confidential data. A database containing an asserted score does not demonstrate that the score was calculated correctly. Zyronix instead commits the artifacts, proves an exact evaluation relation, verifies the proof and records a policy-consumable certificate. Benchmark relevance, model provenance and the trusted setup still require governance; a mathematical proof cannot make unreliable source data truthful.
+
+## System at a glance
+
+```mermaid
+flowchart LR
+  A[Private ML artifacts] --> B[ML preparation]
+  B --> C[Arkworks prover]
+  C --> D[Independent verifier]
+  C --> E[Stellar BN254 verifier]
+  F[Authorized profile] --> E
+  E --> G[Subject-bound certificate]
+  G --> H[On-chain policy gate]
+  G --> I[Event indexer and API]
+  I --> J[Explorer and integrations]
+```
+
+The model and benchmark owners register salted commitments. The administrator and both owners approve a profile and verification key. The subject authorizes certification and supplies proof data bound to the network, verifier, profile, subject and nonce. The verifier checks the five public inputs, enforces the pairing equation, and records a certificate. A consuming contract calls the trusted verifier with its own expected subject, certificate and policy.
+
+## Capabilities and maturity
+
+| Component | Implementation | Scope |
+| --- | --- | --- |
+| ML preparation | Python | Restricted deterministic integer classifier, strict CSV, private witness export |
+| Prover | Rust / Arkworks | Groth16 setup, commitments, proof, local verification, R1CS export |
+| Independent verifier | Python / py_ecc | CAP-0074 point encoding, canonical scalars, G2 subgroup, pairing |
+| Provenance | Python + prover | Source/lockfile, binary, circuit, key integrity; not an MPC ceremony |
+| Verifier and registries | Soroban | Native verification, model/benchmark/profile registration |
+| Certification and policies | Soroban | Subject-bound certificate, score, freshness, revocation, profile status |
+| Developer SDKs | Rust, TypeScript, Python | Typed contract interfaces, reads and unsigned writes |
+| CLI | TypeScript | Deployment/demo, context, certificate, policy and certification |
+| History indexer/API | Python + SQLite | Checkpointed Certified/Revoked ingestion; read-only API |
+| Storage maintenance | Python + Stellar CLI | Read-only TTL inspection, unsigned renewal/restore planning |
+| Website and explorer | HTML/CSS/TypeScript | Local static builds, reference Testnet inspection |
+| Larger models, hidden score, agent passports | Planned | Require new reviewed relations and integration evidence |
+
+The independent verifier checks a supplied key and evaluation; it cannot decide whether the key is trustworthy. Local diagnostic metrics are not proof claims. The indexer is not a source of authorization.
+
+## Quickstart: real private ML proof locally
+
+Prerequisites: Rust via rustup (repository pin in [rust-toolchain.toml](rust-toolchain.toml)), Node.js 22.12+ (CI uses Node 24), Python 3.10+ and a POSIX shell. Stellar CLI is useful for Testnet and storage operations. No wallet, account or network access is required to generate a proof after dependencies are installed.
+
+```sh
+cargo build --locked -p zyronix-prover
+python3 -m venv .venv-verify
+.venv-verify/bin/python -m pip install -r tools/verify/requirements.txt
+ZYRONIX_VERIFY_PYTHON="$PWD/.venv-verify/bin/python" \
+  bash scripts/ml-proof-smoke.sh target/debug/zyronix-prover
+```
+
+The smoke test trains the synthetic reference model, creates a fresh private witness and local development setup, proves a 4/4 score, checks commitments and wire format, independently verifies the proof, compares R1CS exports and validates the setup manifest. Temporary private files are removed by the script. The scalar context in this demo is not an on-chain context.
+
+To inspect the circuit without generating any witness or proof:
+
+```sh
+target/debug/zyronix-prover describe > /tmp/zyronix-constraints.json
+python3 -c 'import json; d=json.load(open("/tmp/zyronix-constraints.json")); print(d["constraints"], d["instance_variables"], d["witness_variables"])'
+```
+
+The measured reference descriptor contains 1,636 constraints, six instance variables (including the constant-one slot) and 1,630 witness variables. Counts and matrix hashes are specific to the pinned implementation.
+
+[Full local workflow, private artifacts and CLI usage](docs/usage.md).
 
 ## Stellar Testnet
 
-The checked-in [deployment receipt](docs/deployments/testnet.json) records the contract, model, benchmark, profile, policy, certificate, WASM digest and transaction hashes. The test run submitted a valid proof, read back a score of 4 out of 4, and confirmed the policy passed. A simulation of the same proof with a score of 3 returned the contract's invalid-proof error.
+The existing reference deployment has recorded successful native proof verification, certificate issuance, changed-score rejection in simulation and a separate policy gate contract. Testnet can reset or archive data; always inspect current chain state.
 
-- Contract `CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR`
-- [Public verification explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/)
+- Contract: `CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR`
+- [Deployment receipt](docs/deployments/testnet.json)
 - [Certification transaction](https://stellar.expert/explorer/testnet/tx/74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f)
-- [Deployment and CLI instructions](docs/testnet.md)
-- [Storage maintenance and recovery](docs/storage-maintenance.md)
-- [Architecture and security boundaries](docs/architecture.md)
-- [Technical whitepaper](docs/whitepaper.md)
+- [Cross-contract policy gate receipt](docs/deployments/policy-gate.json)
+- [Recorded live indexer/storage observation](services/indexer/fixtures/testnet-observation.json)
+- [Reproduce the Testnet workflow](docs/testnet.md)
 
-## Build and test
+Read a certificate without signing:
 
-Install Rust via rustup, Node.js 22.12 or later, and Python 3.10 or later. The repository pins the Rust toolchain, target and JavaScript dependencies.
+```sh
+npm ci --ignore-scripts
+npm run build
+export ZYRONIX_SOURCE_ACCOUNT=GBZDITC2XBS3TYV5JSBPEH6BGU5FQLXGD6FB3XBSGCODSDMKAH3CN3RS
+CONTRACT=CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR
+CERT=98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af
+POLICY=3318e52c6d937d7a3ad4e8126607fdb3574e69110038d8ae18178c0a58be1404
+npm run cli -- certificate "$CONTRACT" "$CERT"
+npm run cli -- check "$CONTRACT" "$POLICY" "$CERT" "$ZYRONIX_SOURCE_ACCOUNT"
+```
+
+A true verdict is limited to the selected verifier, policy, certificate and expected subject. The example address is used for simulation only. No signing secret is required.
+
+## Run the website and explorer
+
+```sh
+npm ci --ignore-scripts
+npm run site:build
+npm run site
+```
+
+Open http://127.0.0.1:3001 for the combined static site and explorer. The explorer at /explorer/ reads Testnet via RPC, distinguishes custom contracts from the pinned reference address and requires an expected subject for a positive policy result. The website is also buildable alone using node apps/website/build.mjs. The repository does not claim a new public production deployment.
+
+## Test the software
 
 ```sh
 cargo fmt --all --check
 cargo test --workspace --locked
 cargo build --locked --release --target wasm32v1-none -p zyronix-contract
+cargo build --locked -p zyronix-prover
+bash scripts/ml-proof-smoke.sh target/debug/zyronix-prover
 
-npm ci
+npm ci --ignore-scripts
 npm test
-npm run explorer
-# Optional: public site with embedded explorer
-# npm run site
+node --test explorer/logic.test.mjs apps/website/site.test.mjs
+npm run site:build
 
 python3 -m venv .venv
-.venv/bin/python -m pip install ./sdk/python
+.venv/bin/python -m pip install ./sdk/python -r tools/verify/requirements.txt
 .venv/bin/python -m unittest discover -s sdk/python/tests
+.venv/bin/python -m unittest discover -s services/indexer -v
+.venv/bin/python -m unittest discover -s scripts -p 'test_storage_maintenance.py' -v
+.venv/bin/python -m unittest discover -s tools/ml -v
+.venv/bin/python -m unittest discover -s tools/verify -v
+.venv/bin/python -m unittest discover -s tools/provenance -v
 ```
 
-## Workspaces
+Use the repository's pinned toolchain and lockfiles; the independent verifier's top-level dependency is pinned separately. CI builds actual WASM and executes Rust, TypeScript, Python and fresh proof tests. Some local storage tests require the optional Stellar CLI and are skipped if unavailable.
 
-| Location | Role |
+## Repository map
+
+| Directory | Purpose |
 | --- | --- |
-| [contracts/zyronix](contracts/zyronix) | Soroban registries, proof verifier, certificates and policies |
-| [crates/prover](crates/prover) | Private benchmark circuit, Groth16 setup and proof generation |
-| [crates/sdk](crates/sdk) | Typed Rust client for Soroban contract-to-contract calls |
-| [sdk/typescript](sdk/typescript) | Stellar RPC reads, unsigned calls and single-source submission |
-| [sdk/python](sdk/python) | Stellar RPC reads and unsigned Python transaction builders |
-| [cli](cli) | Lookup, certification and Testnet demo CLI |
-| [services/indexer](services/indexer) | Optional SQLite event ingestion and continuity tracking |
-| [apps/website](apps/website) | Branded public website; combined static build with explorer |
-| [explorer](explorer) | Read-only Testnet certificate and policy explorer |
+| [contracts/zyronix](contracts/zyronix) | Native Soroban protocol and verifier |
+| [crates/prover](crates/prover) | R1CS circuit, proof generation, setup and descriptor |
+| [crates/sdk](crates/sdk) | Typed Soroban client and example policy gate |
+| [tools/ml](tools/ml) | Private ML training/preparation and diagnostic metrics |
+| [tools/verify](tools/verify) | Separate pairing verifier and public proof vector |
+| [tools/provenance](tools/provenance) | Circuit and setup integrity manifest |
+| [examples/ml](examples/ml) | Synthetic public training/model/benchmark examples |
+| [sdk/typescript](sdk/typescript) | RPC reads and transaction builders |
+| [sdk/python](sdk/python) | Python SDK and tests |
+| [cli](cli) | Developer command line |
+| [services/indexer](services/indexer) | Durable event history and read-only API |
+| [scripts](scripts) | Reproducible demos, storage operations and smoke tests |
+| [apps/website](apps/website) | Branded protocol website |
+| [explorer](explorer) | Testnet verification interface |
+| [docs](docs) | Specifications, guidance, receipts and handover |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for onboarding and [SECURITY.md](SECURITY.md) for security reporting. Zyronix is distributed under the [Apache 2.0 license](LICENSE).
+## Privacy and trust
+
+Private witnesses, model weights, benchmark rows and salts stay with the prover. The public score, subject, nonce, profile, commitments and ledger activity are visible. A prover who possesses both artifacts is not the same as a two-party private evaluation protocol. A local development setup has not established ceremony integrity. Profile governance determines which circuit, benchmark and key are accepted. Never infer live model execution, universal accuracy, fairness or real-world data authenticity from this reference proof.
+
+Read [privacy boundaries](docs/privacy.md), [protocol reference](docs/protocol-reference.md) and [security policy](SECURITY.md) before integrating.
+
+## Open-source contribution
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md), choose an actionable [issue](https://github.com/Zyronix-protocol/Zyronix/issues), and submit tested changes. The project welcomes cryptography, Stellar, ML, developer tooling, UI, security, testing and documentation contributors. Use [ROADMAP.md](ROADMAP.md) for acceptance criteria and [development status](docs/DEVELOPMENT_STATUS.md) for actual progress.
+
+Distributed under the [Apache 2.0 licence](LICENSE). No native token or payment mechanism is required.

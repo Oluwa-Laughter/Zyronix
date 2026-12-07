@@ -42,7 +42,7 @@ G1 points use 64-byte big-endian `x || y` encodings. G2 points use 128-byte big-
 
 This is a reference implementation for a four-row classifier. General models, larger datasets, comparative benchmarks, agent code identity and continuous execution need additional circuits or attestation mechanisms. The reference circuit and parameter choices need independent review before production adoption.
 
-Groth16 requires a circuit-specific trusted setup. The demo generates its parameters locally from OS randomness. A production profile needs a recorded ceremony and independent verification of the verification key and circuit provenance. A compromised setup can invalidate the certification guarantee. The implementation has undergone local and Testnet functional tests. An independent audit, production governance, durable indexing and operational monitoring are separate deliverables.
+Groth16 requires a circuit-specific trusted setup. The demo generates its parameters locally from OS randomness. A production profile needs a recorded ceremony and independent verification of the verification key and circuit provenance. A compromised setup can invalidate the certification guarantee. The implementation has undergone local and Testnet functional tests. An independent audit, production governance and operational monitoring remain separate deliverables. A checkpointed history indexer and read-only API now exist; neither is an authorization source.
 
 ## References
 
@@ -51,3 +51,8 @@ Groth16 requires a circuit-specific trusted setup. The demo generates its parame
 - [Stellar CAP-0074, BN254 host functions](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0074.md).
 - [Arkworks Groth16 verifier](https://github.com/arkworks-rs/groth16/blob/v0.5.0/src/verifier.rs).
 - [Arkworks Poseidon parameter generation](https://github.com/arkworks-rs/crypto-primitives/blob/v0.5.0/crypto-primitives/src/sponge/poseidon/traits.rs).
+
+
+## Independent verification and circuit integrity
+
+The public development vector is independently checked through [py_ecc verification](../tools/verify/README.md), including altered score/context, malformed points and G2 subgroup rejection. The prover's setup-mode R1CS descriptor exports the actual matrices without witness assignments. The measured reference shape is 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The [local manifest](../tools/provenance/README.md) binds source, lockfile, executable, matrix digest and key artifacts, but does not establish a verifiable ceremony or prove the key was generated for the descriptor.

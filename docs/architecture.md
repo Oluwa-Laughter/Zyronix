@@ -52,3 +52,25 @@ A contract address can serve as a subject through Soroban authorization. An inte
 - **Privacy.** The score, nonce, subject, profiles and commitments are public. Low-entropy witnesses need independent random salts. Disclosure of a salt reduces protection against guessing. Off-chain witness files stay private.
 - **Freshness.** Policy age measures the issuance ledger. A fresh proof can re-evaluate old committed artifacts. Dataset freshness needs separately governed benchmark versions.
 - **Lifecycle.** The admin can change policy rules, revoke certificates and disable profiles. The present contract has no admin rotation entry point. Choose the administrative address and its underlying signer policy before deployment.
+
+
+## Off-chain component boundaries
+
+| Component | Input | Output | Trust boundary |
+| --- | --- | --- | --- |
+| ML toolkit | Bounded training CSV/model, four benchmark rows | Private witness and optional local metrics | Prover environment has both private artifacts |
+| Arkworks prover | Witness, circuit-specific proving key, context | Public commitments, score, evidence and proof | Circuit and setup correctness |
+| Independent verifier | Public evaluation and verification key | Pairing validity | Supplied key is not authenticated by verification alone |
+| R1CS descriptor/provenance | Trusted executable, source, lockfile and keys | Public constraint shape and integrity manifest | Exact binary/artifact identity; not ceremony proof |
+| SDK/CLI | Network, selected contract, typed parameters | Reads and transaction operations | RPC, signing and authorization |
+| Event indexer | RPC events and ledger hashes | SQLite history/checkpoint | Trusted provider and retained coverage |
+| History API | Read-only SQLite snapshot | Bounded paginated history | Non-authoritative |
+| Website/explorer | Public configuration and RPC state | Documentation and certificate/policy display | No private witness or signer in browser |
+
+The reference circuit descriptor measured 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The independent Python verifier consumes the same public wire format and uses a separate pairing implementation. A fresh ML preparation/proof smoke test crosses these boundaries without chain access.
+
+## Failure semantics and operational scale
+
+A false mathematical proof, malformed artifact, unauthorized call, unknown certificate, stale policy, RPC error or archived state must never be converted into a successful authorization. The indexer commits event rows and checkpoint atomically and records explicit continuity gaps; the API exposes coverage and is not authoritative. Use receipt-derived storage maintenance to plan renewals and restoration; production operations require reviewed signers, actual resource measurements and recovery exercises.
+
+Proof generation is intentionally off-chain; native pairing verification and policy checks are on-chain. Scaling larger relations requires new reviewed profiles, bounded commitment encoding, appropriate policy semantics and measured cost, not merely an increased input parameter. See [scaling](scaling.md), [Stellar integration](stellar.md) and [privacy](privacy.md).

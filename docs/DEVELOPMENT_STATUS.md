@@ -49,3 +49,8 @@ Added strict CSV ingestion, deterministic restricted classifier training, privat
 ## Circuit fingerprint and setup integrity
 
 Added `describe` to export the actual setup-mode R1CS matrices and `key-info` to export the public key embedded in the proving key (rejecting trailing bytes). The measured reference shape is 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The manifest checks source and lockfile hashes, exact prover binary, canonical matrix digest, public key, optional private key hash and embedded public-key correspondence. Ten tamper and schema tests passed; the fresh integrated smoke script including the separate py_ecc verifier, repeated descriptor comparison, and real key/manifest validation passed on LAUGHTER with Rust 1.97.1. The tool explicitly reports local_unreviewed and never claims an MPC ceremony was verified. No setup secrets were committed. Issue #4 remains open for independently verified ceremony contributions.
+
+
+## Developer documentation expansion
+
+Added a detailed root overview and quickstart, product requirements and acceptance gates, contributor guide, documentation navigation, protocol interface/error reference, privacy threat model, Stellar integration guide, scaling research agenda, repository governance, code of conduct, support guidance, changelog and PR/issue templates. Existing architecture, security, roadmap and agent instructions were extended rather than replacing the reference protocol semantics. Future circuit sizes, privacy metrics and agent passports remain explicitly proposed.

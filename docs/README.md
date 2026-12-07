@@ -1,0 +1,34 @@
+# Zyronix documentation
+
+A guide for model developers, protocol engineers, Stellar integrators, contributors and operators. The reference protocol is experimental. Read the relevant trust assumptions before interpreting a certificate.
+
+## Start here
+
+| Document | Audience | Purpose |
+| --- | --- | --- |
+| [Project overview](../README.md) | Everyone | Current software, quickstart and project map |
+| [Product specification](../PRODUCT.md) | Product and integration teams | Requirements, roles, journeys and release gates |
+| [Usage guide](usage.md) | Developers | Local training, proof, independent verification, provenance and Testnet reads |
+| [Architecture](architecture.md) | Engineers | Components, storage and trust boundaries |
+| [Protocol reference](protocol-reference.md) | Contract/SDK integrators | Types, methods, public inputs and policy behavior |
+| [Technical whitepaper](whitepaper.md) | Cryptographers | Exact reference relation, commitments and Groth16 equation |
+| [Privacy and threat model](privacy.md) | Security and ML teams | Data exposure, assumptions, attacks and mitigations |
+| [Stellar integration](stellar.md) | Stellar developers | Host cryptography, cross-contract calls, ledger state and operations |
+| [Testnet deployment](testnet.md) | Operators | Reproduce demo, read certificate, SDKs |
+| [Storage maintenance](storage-maintenance.md) | Operators | TTL inspection and restoration planning |
+| [Scaling and research](scaling.md) | Researchers | Proposed next circuits, metrics and agent capabilities |
+| [Roadmap](../ROADMAP.md) | Contributors | Milestones and acceptance gates |
+| [Development status](DEVELOPMENT_STATUS.md) | Maintainers | Evidence and outstanding limitations |
+| [Brand](brand.md) | Designers | Approved colours and artwork |
+
+## Component manuals
+
+- [ML toolkit](../tools/ml/README.md)
+- [Independent verification](../tools/verify/README.md)
+- [Local setup provenance](../tools/provenance/README.md)
+- [History indexer and API](../services/indexer/README.md)
+- [Website](../apps/website/README.md)
+
+## Evidence versus research
+
+Implementation claims must link to source and executed tests. Deployment claims must link to receipts and actual transactions. Research proposals are not implemented features. The chain is authoritative only for the pinned verifier and current state; the history index is an auxiliary read model.

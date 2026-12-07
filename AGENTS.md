@@ -13,3 +13,7 @@ Zyronix is Stellar-native zero-knowledge ML verification infrastructure, not a p
 - Follow docs/brand.md for the website and explorer. Preserve the selected logo when supplied.
 - Keep docs/DEVELOPMENT_STATUS.md current. Cite actual commits, CI and deployment receipts; never fabricate test or ledger evidence.
 - GitHub changes in ChatGPT must use the connected GitHub integration, not the owner's remote desktop Git credentials.
+
+- Read docs/README.md, docs/usage.md, docs/protocol-reference.md, docs/privacy.md, docs/stellar.md and docs/scaling.md when implementing a related component.
+- Run the fresh ML proof smoke script, ML, independent verifier and provenance suites for related changes. The descriptor and manifest establish local artifact integrity only; never label them ceremony verification.
+- Maintain CHANGELOG.md, contribution instructions and reproducible documentation. Keep evidence distinct from research and planned capabilities.
