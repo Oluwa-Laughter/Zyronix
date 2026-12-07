@@ -1,0 +1,108 @@
+import { strict as assert } from "node:assert";
+import { test } from "node:test";
+import { Account, Keypair, Networks, SorobanDataBuilder, StrKey, scValToNative, xdr } from "@stellar/stellar-sdk";
+import {
+  inspectMaintenance, maintain, maintenanceKeys, parseMaintenanceReceipt,
+} from "../../../dist/cli/maintenance.js";
+
+const raw = {
+  contract: StrKey.encodeContract(Buffer.alloc(32, 1)),
+  wasm_sha256: "ab".repeat(32),
+  network: "testnet",
+  certificate: "f1".repeat(32),
+  policy: "ca".repeat(32),
+};
+const receipt = parseMaintenanceReceipt(raw);
+const source = Keypair.fromRawEd25519Seed(Buffer.alloc(32, 4)).publicKey();
+
+function fixture({ missing = [], latestLedger = 100, ttl = 125, wasm = raw.wasm_sha256 } = {}) {
+  const states = maintenanceKeys(receipt).filter(({ name }) => !missing.includes(name)).map(({ name, key }) => ({
+    key,
+    val: name === "instance" ? { type: "contractData", value: { val: {
+      type: "scvContractInstance", instance: { executable: {
+        type: "contractExecutableWasm", wasmHash: new xdr.Hash(wasm),
+      } },
+    } } } : undefined,
+    liveUntilLedgerSeq: ttl,
+  }));
+  return {
+    calls: [],
+    getNetwork: async () => ({ passphrase: Networks.TESTNET, protocolVersion: "30" }),
+    getLedgerEntries: async () => ({ latestLedger, entries: states }),
+    getAccount: async () => new Account(source, "1"),
+    async simulateTransaction(tx) {
+      this.calls.push(tx);
+      const data = tx.toEnvelope().value.tx.ext.value;
+      return {
+        _parsed: true, minResourceFee: "77", transactionData: new SorobanDataBuilder(data).setResourceFee("77"),
+      };
+    },
+    sendTransaction: () => assert.fail("simulation must never submit"),
+  };
+}
+
+test("receipt storage encodings include lifecycle keys only when selected", () => {
+  const parsed = parseMaintenanceReceipt({ ...raw, policy_head: true, policy_versions: [3, 1, 3] });
+  const keys = maintenanceKeys(parsed);
+  assert.deepEqual(keys.map(({ name }) => name), [
+    "wasm", "instance", "policy", "certificate", "policy_head", "policy_version_1", "policy_version_3",
+  ]);
+  assert.equal(keys[0].key.type, "contractCode");
+  assert.equal(keys[1].key.value.key.type, "scvLedgerKeyContractInstance");
+  assert.equal(keys[3].key.value.durability.name, "persistent");
+  assert.equal(scValToNative(keys[3].key.value.key)[0], "Certificate");
+  assert.deepEqual(scValToNative(keys[5].key.value.key), ["PolicyVersion", Uint8Array.from(Buffer.from(raw.policy, "hex")), 1]);
+  assert.throws(() => parseMaintenanceReceipt({ ...raw, policy_versions: [0] }), /positive u32/);
+  assert.throws(() => parseMaintenanceReceipt({ ...raw, policy: undefined, policy_head: true }), /policy is required/);
+  assert.throws(() => parseMaintenanceReceipt({ ...raw, contract: source }), /contract address/);
+});
+
+test("check reports live and unavailable keys and verifies the instance WASM", async () => {
+  const api = fixture({ missing: ["certificate"] });
+  const result = await inspectMaintenance(api, receipt);
+  assert.deepEqual(result.entries.map(({ name, status, ledgers_remaining }) => [name, status, ledgers_remaining]), [
+    ["wasm", "live", 25], ["instance", "live", 25], ["policy", "live", 25], ["certificate", "unavailable", null],
+  ]);
+  assert.equal((await inspectMaintenance(fixture({ latestLedger: 125 }), receipt)).entries[0].status, "live");
+  assert.equal((await inspectMaintenance(fixture({ latestLedger: 126 }), receipt)).entries[0].status, "unavailable");
+  const archived = (await inspectMaintenance(fixture({ ttl: 0 }), receipt)).entries[0];
+  assert.equal(archived.status, "unavailable");
+  assert.equal(archived.ledgers_remaining, 0);
+  await assert.rejects(inspectMaintenance(fixture({ wasm: "ca".repeat(32) }), receipt), /executable differs/);
+});
+
+test("renew and restore simulate the correct separate footprint classes and cap fees", async () => {
+  const common = { source, maxFee: 200 };
+  const live = fixture();
+  const noOp = await maintain(live, receipt, Networks.TESTNET, { ...common, action: "renew", extendTo: 25 });
+  assert.equal(noOp.status, "no-op");
+  assert.equal(live.calls.length, 0);
+  const renew = await maintain(live, receipt, Networks.TESTNET, { ...common, action: "renew", extendTo: 30 });
+  assert.equal(renew.status, "simulated");
+  assert.equal(renew.estimate.fee_stroops, 177);
+  assert.equal(live.calls[0].operations[0].extendTo, 30);
+  const renewal = live.calls[0].toEnvelope().value.tx.ext.value.resources.footprint;
+  assert.equal(renewal.readOnly.length, 4);
+  assert.equal(renewal.readWrite.length, 0);
+
+  const missing = fixture({ missing: ["certificate"] });
+  const restore = await maintain(missing, receipt, Networks.TESTNET, { ...common, action: "restore" });
+  assert.deepEqual(restore.entries, ["certificate"]);
+  const recovery = missing.calls[0].toEnvelope().value.tx.ext.value.resources.footprint;
+  assert.equal(recovery.readOnly.length, 0);
+  assert.equal(scValToNative(recovery.readWrite[0].value.key)[0], "Certificate");
+  await assert.rejects(maintain(missing, receipt, Networks.TESTNET, { ...common, action: "restore", maxFee: 176 }), /exceeds cap/);
+  await assert.rejects(maintain(missing, receipt, Networks.TESTNET, { ...common, action: "renew", extendTo: 50 }), /before renewing/);
+  await assert.rejects(maintain(missing, receipt, Networks.STANDALONE, { ...common, action: "restore" }), /passphrase/);
+});
+
+test("refuses a simulation whose footprint differs from the requested transaction", async () => {
+  const api = fixture({ missing: ["certificate"] });
+  api.simulateTransaction = async () => ({
+    _parsed: true, minResourceFee: "77",
+    transactionData: new SorobanDataBuilder().setResourceFee("77"),
+  });
+  await assert.rejects(maintain(api, receipt, Networks.TESTNET, {
+    action: "restore", source, maxFee: 200,
+  }), /changed the requested storage footprint/);
+});

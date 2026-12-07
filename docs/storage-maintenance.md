@@ -21,8 +21,30 @@ The receipt identifies the WASM, instance and one model, benchmark, profile, pol
 6. Re-read the certificate by its original ID and confirm all original fields and revocation are unchanged. Re-run the policy gate against the exact subject. Restoration must not bypass policy age or revocation.
 7. Schedule regular inspections and retain the results; investigate gaps immediately.
 
+## Simulate and authorize renewal or recovery
+
+The TypeScript CLI adds receipt checks, transaction simulation, fee limits and optional submission. Use the Python planner above for an unsigned operator workflow. For the current Testnet reference deployment:
+
+```sh
+node dist/cli/main.js maintenance check docs/deployments/testnet.json
+ZYRONIX_SOURCE_ACCOUNT="$SOURCE_ACCOUNT" \
+  node dist/cli/main.js maintenance renew docs/deployments/testnet.json 130000 1000000
+ZYRONIX_SOURCE_ACCOUNT="$SOURCE_ACCOUNT" \
+  node dist/cli/main.js maintenance restore docs/deployments/testnet.json 1000000
+```
+
+The last integer is the maximum transaction fee in stroops. Renewal takes a desired remaining ledger lifetime. Check the estimate and selected keys before adding `--submit` with an authorized `ZYRONIX_SOURCE_SECRET` in the environment. The CLI checks the RPC passphrase, matches a live instance to the receipt's executable, and accepts a simulation only when its read-only or read-write footprint exactly matches the requested keys. It re-reads the selected keys after a successful submission and identifies unresolved records.
+
+Unavailable persistent entries can be expired, archived or absent. Verify the receipt before spending restoration fees. A restored certificate keeps the original identity, issuance and revocation flag. Recovery does not extend policy age. Maintenance submissions are limited to Testnet and loopback Standalone.
+
+A governance-enabled receipt can opt into `"policy_head": true` and `"policy_versions": [1, 2, 3]` alongside its `policy` ID. Include every pinned version your consumers need. The immutable rule records have independent TTLs.
+
+## Local protocol 30 reproduction
+
+Install Stellar Core 30.0.0, Stellar RPC 30.0.1 and a compatible Stellar XDR CLI, plus the normal Rust and Node dependencies, Python 3 and jq. Run `./scripts/test-archival-local.sh` in a disposable development environment. The script starts loopback-only Core, a history server and RPC, uses a short persistent TTL and deploys the synthetic reference contract. It revokes the certificate, renews the surrounding entries, waits for expiry, restores the certificate, compares its key and value byte-for-byte, and verifies its policy still denies access. The local Standalone signing identity is derived from that network's public development passphrase. Logs and temporary state are removed by default.
+
 ## Validation status
 
-Unit tests cover receipt keys, XDR shape, StrKey checksum, network mismatch, live/near-expiry/unknown/archived fixtures and unsigned planning. When the Stellar CLI is present, tests independently decode and re-encode each LedgerKey. The live P25+ archive/restore demonstration and transaction resource estimates remain required before closing issue #2. No live cost estimate is invented.
+Unit tests cover receipt keys, XDR shape, StrKey checksum, network mismatch, live/near-expiry/unknown/archived fixtures and unsigned planning. When the Stellar CLI is present, tests independently decode and re-encode each LedgerKey. The [local protocol 30 receipt](deployments/local-archival-p30.json) records a genuine issuance at ledger 79, revocation at ledger 80, renewal at ledger 82, archival observed at ledger 114, and restoration at ledger 115. The restored certificate's ledger key and value are byte-for-byte identical, its revoked flag remains true, and its policy continues to deny access. The confirmed restore charged 3,824 stroops and its simulation reported 440 bytes each for disk reads and writes. These fees and estimates refer to the disposable local configuration. A live Testnet read separately confirmed the seven base entries were accessible.
 
 References: [getLedgerEntries](https://developers.stellar.org/docs/data/apis/rpc/api-reference/methods/getLedgerEntries), [Stellar state archival](https://developers.stellar.org/docs/build/guides/archival).

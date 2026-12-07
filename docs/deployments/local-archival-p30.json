@@ -1,0 +1,37 @@
+{
+  "protocol": 30,
+  "contract": "CADR3EFXUXDPZTMVO6UHJA2UMADPXEVATXKKI4S6WEPVWP4ECIA5R3TK",
+  "wasm_sha256": "56a956e2ed1a6ee41c08390543e44bc890295250d69fc782b5fcd7b831d0d9ab",
+  "certificate": "8668893361845699e3d6f8fa7a57ef99b7e7f70e91f347fbc7455764bfc424f4",
+  "issued_ledger": 79,
+  "revoke": {
+    "hash": "b41d031508ffdf9312e538bfa255cf388cb5b42ecbbd64b7f7a0e5db69e472e6",
+    "ledger": 80
+  },
+  "initial_ttl_ledger": 113,
+  "unavailable_ledger": 114,
+  "renew": {
+    "hash": "f66ad657f64767b65cfb21c8ad24fb9f59006d7b3747689c4dad5ab10a583373",
+    "ledger": 82,
+    "fee_charged_stroops": "59694",
+    "fee_stroops": 68725,
+    "resource_fee_stroops": "68625",
+    "instructions": 0,
+    "disk_read_bytes": 0,
+    "write_bytes": 0
+  },
+  "restore": {
+    "hash": "c049ddfb51e99aecae4acfe8049f4305fdaacde211871b5a3c2cb1a569c7621d",
+    "ledger": 115,
+    "fee_charged_stroops": "3824",
+    "fee_stroops": 3887,
+    "resource_fee_stroops": "3787",
+    "instructions": 0,
+    "disk_read_bytes": 440,
+    "write_bytes": 440
+  },
+  "restored_ttl_ledger": 149,
+  "same_key_and_value": true,
+  "revoked_after_restore": true,
+  "policy_satisfied_after_restore": false
+}
