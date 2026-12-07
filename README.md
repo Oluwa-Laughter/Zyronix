@@ -15,7 +15,7 @@
 
 Zyronix enables a developer to prove a precisely defined machine-learning evaluation without publicly revealing the model parameters or benchmark rows. A native Soroban verifier checks the Groth16 proof over BN254 and issues an address-bound certificate. Other Stellar smart contracts can enforce a policy against that certificate at the point of authorization.
 
-This is infrastructure, not a token, wallet, payment application, AI chatbot, or general-purpose model host. The software includes a local ML toolkit, an actual proving engine, an independently implemented verifier, on-chain registries and certification, cross-contract policy interfaces, developer SDKs, operational tooling, a history API and a branded website/explorer.
+This is infrastructure, not a token, wallet, payment application, AI chatbot, or general-purpose model host. The software includes a local ML toolkit, an actual proving engine, an independently implemented verifier, on-chain registries and certification, cross-contract policy interfaces, developer SDKs, operational tooling, a history API and a browser verification workspace.
 
 **Maturity:** experimental reference implementation, tested locally and demonstrated on Stellar Testnet. No independent audit or production readiness claim. The reference circuit evaluates four rows of a two-feature unsigned integer binary classifier. Broader AI workloads require additional circuits and reviewed profiles.
 
@@ -113,7 +113,7 @@ npm run cli -- check "$CONTRACT" "$POLICY" "$CERT" "$ZYRONIX_SOURCE_ACCOUNT"
 
 A true verdict is limited to the selected verifier, policy, certificate and expected subject. The example address is used for simulation only. No signing secret is required.
 
-## Run the website and explorer
+## Run the verification workspace
 
 ```sh
 npm ci --ignore-scripts
@@ -122,7 +122,7 @@ npm run site:build
 npm run site
 ```
 
-Open http://127.0.0.1:3001 for the combined static site and explorer. The explorer at /explorer/ reads Testnet via RPC, distinguishes custom contracts from the pinned reference address and requires an expected subject for a positive policy result. The website is also buildable alone using node apps/website/build.mjs. The [public protocol site](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/) and [Testnet explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/explorer/) serve the demonstration.
+Open http://127.0.0.1:3001 to generate a proof locally, prepare Testnet certification for a registered evaluation, check a certificate, or browse its registry records. Policy verification uses the pinned reference contract and requires an independently expected subject. The hosted [verification workspace](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/) and [classic explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/explorer/) also serve the demonstration. See the [workspace guide](apps/website/README.md) for file formats and signing requirements.
 
 ## Test the software
 
@@ -138,6 +138,7 @@ npm test
 node --test explorer/logic.test.mjs apps/website/site.test.mjs
 rustup target add wasm32-unknown-unknown
 npm run site:build
+node --test apps/website/studio.test.mjs
 
 python3 -m venv .venv
 .venv/bin/python -m pip install ./sdk/python -r tools/verify/requirements.txt
@@ -167,7 +168,7 @@ Use the repository's pinned toolchain and lockfiles; the independent verifier's 
 | [cli](cli) | Developer command line |
 | [services/indexer](services/indexer) | Durable event history and read-only API |
 | [scripts](scripts) | Reproducible demos, storage operations and smoke tests |
-| [apps/website](apps/website) | Branded protocol website |
+| [apps/website](apps/website) | Browser proof, certificate and registry workspace |
 | [explorer](explorer) | Testnet verification interface |
 | [docs](docs) | Specifications, guidance, receipts and handover |
 

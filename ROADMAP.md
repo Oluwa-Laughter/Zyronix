@@ -20,7 +20,7 @@ The Genesis hardening work is tracked in issues [#1](https://github.com/Zyronix-
 - Genesis reference: implemented and demonstrated on Testnet. Preserve the five-input relation and current wire encodings.
 - Genesis hardening: demonstrated live event ingestion and restart, protocol 30 archival recovery, independent gnark proof verification with measured WASM budgets, signed development setup provenance, and Testnet administrator handover and immutable policy versions. A production setup ceremony remains a separate milestone for the replacement proof curve.
 - Atlas: restricted private ML preparation and real proof smoke implemented. Larger circuits and metric relations require explicit new version semantics, collision-safe dataset commitments and measured budgets.
-- Nexus: SDKs, CLI and local history API implemented, with the branded website and verification explorer published. Production indexing operations, broader SDK ergonomics and the evaluation studio remain open.
+- Nexus: SDKs, CLI and local history API are implemented. The published verification workspace includes the reference proof studio, Testnet certification, certificate checks and registry navigation. Production indexing operations, browser registry authoring and broader evaluation relations remain open.
 - Veil/Autonomous/Horizon: research and implementation targets, not deployed capabilities. See [scaling and research](docs/scaling.md).
 
 For each release, record exact test results and observed deployment state in [development status](docs/DEVELOPMENT_STATUS.md).
