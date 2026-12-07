@@ -1,93 +1,148 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Zyronix is open-source, Stellar-native infrastructure for private AI evaluation and proof-backed capability policies.">
-<meta name="theme-color" content="#000000">
-<title>Zyronix — Private Intelligence. Public Proof.</title>
-<link rel="icon" type="image/webp" href="zyronix.webp">
-<link rel="stylesheet" href="styles.css">
-<script type="module" src="site.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Prove AI evaluation results locally and verify certificates on Stellar Testnet.">
+  <meta name="theme-color" content="#101114">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; base-uri 'none'; form-action 'none'">
+  <title>Zyronix | AI Verification Workspace</title>
+  <link rel="icon" type="image/webp" href="./zyronix.webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./site.js"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="header"><div class="shell nav">
-<a class="wordmark header-brand" href="./" aria-label="Zyronix home"><img src="zyronix.webp" width="52" height="52" alt=""><span class="brand-name">ZYRONIX<span>.</span></span></a>
-<nav aria-label="Main navigation"><a href="#protocol">Protocol</a><a href="#developers">Developers</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a></nav>
-<a class="button compact" href="./explorer/">Explorer <span aria-hidden="true">↗</span></a>
-</div></header>
-<main id="main">
-<section class="hero shell">
-<div class="hero-copy">
-<p class="eyebrow"><span class="dot"></span> OPEN SOURCE / STELLAR NATIVE</p>
-<h1>Private intelligence.<br><span>Public proof.</span></h1>
-<p class="lead">A verification layer for machine intelligence. Prove a defined AI evaluation without publishing model parameters or benchmark rows. Enforce the resulting capabilities directly in Soroban smart contracts.</p>
-<div class="actions"><a class="button" href="./explorer/">Explore a certificate <span aria-hidden="true">↗</span></a><a class="button secondary" href="#developers">Build with Zyronix</a></div>
-<p class="fine">Stellar Testnet · BN254 demonstrations only · Independent audit pending. <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning">Curve security advisory</a></p>
-</div>
-<div class="hero-diagram" aria-label="Protocol flow: private witness, Groth16 proof, Stellar verification and on-chain policy">
-<div class="diagram-top"><span>PROTOCOL / 01</span><span>VERIFICATION FLOW</span></div>
-<div class="node"><span class="node-number">01</span><div><strong>Private witness</strong><small>Model + benchmark + salts</small></div><span class="node-tag">OFF CHAIN</span></div>
-<div class="connector" aria-hidden="true">↓</div>
-<div class="node"><span class="node-number">02</span><div><strong>Groth16 prover</strong><small>Commitments + score + proof</small></div><span class="node-tag">ARKWORKS</span></div>
-<div class="connector" aria-hidden="true">↓</div>
-<div class="node accent"><span class="node-number">03</span><div><strong>Native verifier</strong><small>BN254 pairing on Soroban</small></div><span class="node-tag">STELLAR</span></div>
-<div class="connector" aria-hidden="true">↓</div>
-<div class="node"><span class="node-number">04</span><div><strong>Trust policy</strong><small>Subject · profile · age · score</small></div><span class="node-tag">ON CHAIN</span></div>
-<div class="diagram-foot">No private witness is written to the ledger.</div>
-</div>
-</section>
-<div class="strip"><div class="shell strip-inner"><span>GROTH16 / BN254</span><span>STELLAR / SOROBAN</span><span>RUST / TYPESCRIPT / PYTHON</span><span>APACHE 2.0</span></div></div>
-<section class="shell section" id="protocol">
-<div class="section-head"><p class="eyebrow">01 / THE PROTOCOL</p><h2>From a claim to a<br>verifiable capability.</h2><p>AI claims are not proof. Zyronix binds a precisely defined evaluation to commitments and verifies the proof on Stellar.</p></div>
-<div class="grid">
-<article class="tile"><span class="tile-index">01</span><h3>Commit</h3><p>Register immutable model and benchmark commitments. Model and dataset owners authorize the evaluation profile.</p><span class="label">REGISTRY</span></article>
-<article class="tile"><span class="tile-index">02</span><h3>Prove</h3><p>Generate a Groth16 proof for the registered relation, binding the score to the subject, network, verifier and nonce.</p><span class="label">PRIVATE EVALUATION</span></article>
-<article class="tile"><span class="tile-index">03</span><h3>Verify</h3><p>Use Soroban’s native BN254 operations to verify the pairing equation. A successful proof can issue a subject-bound certificate.</p><span class="label">STELLAR NATIVE</span></article>
-<article class="tile"><span class="tile-index">04</span><h3>Enforce</h3><p>Call the contract's policy interface to evaluate the exact certificate, subject, profile, score, freshness and revocation.</p><span class="label">COMPOSABLE TRUST</span></article>
-</div>
-</section>
-<section class="shell section split" id="developers">
-<div><p class="eyebrow">02 / DEVELOPER INFRASTRUCTURE</p><h2>Build on evidence.</h2><p class="lead small">Integrate native contract verification into your application. The current reference circuit is intentionally small and reproducible.</p>
-<div class="resource-list">
-<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/whitepaper.md">Technical whitepaper <span>↗</span></a>
-<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/architecture.md">Protocol architecture <span>↗</span></a>
-<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/testnet.md">Testnet walkthrough <span>↗</span></a>
-<a href="https://github.com/Zyronix-protocol/Zyronix/tree/main/services/indexer">Event indexer and history API <span>↗</span></a>
-<a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/CONTRIBUTING.md">Contributor guide <span>↗</span></a>
-</div></div>
-<div class="terminal"><div class="terminal-top"><span>LOCAL DEVELOPMENT</span><button type="button" id="copy" aria-describedby="copy-status">Copy commands</button></div>
-<pre><code id="commands">cargo test --workspace --locked
-cargo build --release --target wasm32v1-none -p zyronix-contract --locked
-npm ci
-npm test
-python3 -m unittest discover -s services/indexer -v
-npm run explorer</code></pre>
-<p id="copy-status" class="fine" role="status" aria-live="polite">Run from the repository root after installing the documented toolchains.</p>
-</div>
-</section>
-<section class="shell section" id="evidence">
-<div class="section-head"><p class="eyebrow">03 / IMPLEMENTATION EVIDENCE</p><h2>Inspectable by design.</h2><p>These are committed reference deployment receipts. Testnet can reset or archive older state; verify present availability through the explorer or RPC.</p></div>
-<div class="evidence-grid">
-<article class="tile"><span class="label">RECORDED TESTNET DEMO</span><h3>Proof-backed certification</h3><p>Reference deployment receipt records a valid proof, altered-score rejection in simulation, and a successful policy check.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/deployments/testnet.json">Inspect receipt ↗</a></article>
-<article class="tile"><span class="label">CONTRACT INTEGRATION</span><h3>Independent policy gate</h3><p>A separate contract exercised the typed Rust client against the reference verifier; the receipt records a wrong-subject rejection.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/deployments/policy-gate.json">Inspect receipt ↗</a></article>
-<article class="tile"><span class="label">REFERENCE LIMIT</span><h3>Four private rows</h3><p>The initial circuit proves binary classification on four labeled rows. It does not prove general AI intelligence, live execution, or dataset quality.</p><a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/SECURITY.md">Security boundaries ↗</a></article>
-</div></section>
-<section class="shell section" id="roadmap">
-<div class="section-head"><p class="eyebrow">04 / OPEN DEVELOPMENT</p><h2>Infrastructure, not hype.</h2><p>Each milestone is gated by functioning implementation, reproducible tests and documented security assumptions.</p></div>
-<div class="milestones">
-<div><span>GENESIS</span><strong>Reference verification</strong><p>Existing implementation; lifecycle hardening in progress.</p></div>
-<div><span>ATLAS</span><strong>Benchmark expansion</strong><p>Versioned profiles, larger relations and evaluation metrics.</p></div>
-<div><span>NEXUS</span><strong>Developer ecosystem</strong><p>SDKs, history API, website, explorer and evaluation studio.</p></div>
-<div><span>VEIL</span><strong>Advanced privacy</strong><p>Threshold claims and reviewed privacy boundaries.</p></div>
-<div><span>AUTONOMOUS</span><strong>Agent capabilities</strong><p>Explicit identity and model binding research.</p></div>
-<div><span>HORIZON</span><strong>Scale and readiness</strong><p>Performance, independent review and operations.</p></div>
-</div>
-<a class="link" href="https://github.com/Zyronix-protocol/Zyronix/blob/main/ROADMAP.md">Read the engineering roadmap ↗</a>
-</section>
-<section class="shell cta"><div><p class="eyebrow">OPEN SOURCE / APACHE 2.0</p><h2>Help build verifiable intelligence.</h2><p>Cryptography, Stellar contracts, developer tools and independent review.</p></div><a class="button" href="https://github.com/Zyronix-protocol/Zyronix/issues">Find a contribution ↗</a></section>
-</main>
-<footer><div class="shell footer-inner"><span class="wordmark">ZYRONIX<span>.</span></span><p>Private Intelligence. Public Proof.</p><div><a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/SECURITY.md">Security</a><a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/LICENSE">Licence</a><a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a></div></div></footer>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell topbar">
+    <a class="brand" href="#overview"><img src="./zyronix.webp" width="36" height="36" alt="">Zyronix</a>
+    <nav aria-label="Workspace">
+      <a href="#overview" aria-current="page">Overview</a><a href="#studio">Proof Studio</a>
+      <a href="#verify">Verify</a><a href="#registry">Registry</a>
+    </nav>
+    <span class="network"><span aria-hidden="true"></span> Stellar Testnet</span>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <section id="overview" class="view" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero-text">
+          <h1 id="overview-title">Prove an AI result.<br><em>Verify it on Stellar.</em></h1>
+          <p>Create a zero-knowledge proof of a benchmark score in your browser. Share a Testnet certificate so someone else can check it against a policy.</p>
+          <div class="actions">
+            <a class="button primary" href="#studio" data-run-sample>Run a sample proof</a>
+            <a class="button" href="#verify">Verify a certificate</a>
+          </div>
+        </div>
+        <aside class="preview" aria-labelledby="preview-title">
+          <div class="preview-top"><img src="./zyronix.webp" width="38" height="38" alt=""><span>REFERENCE EVALUATION</span></div>
+          <h2 id="preview-title">Binary classifier</h2>
+          <div class="preview-score"><strong>4<small>/4</small></strong><span>correct<br>predictions</span></div>
+          <dl class="preview-meta"><div><dt>Proof system</dt><dd>Groth16</dd></div><div><dt>Verification</dt><dd>Soroban</dd></div></dl>
+          <a class="demo-link" href="#verify" data-open-certificate>Check the published certificate</a>
+        </aside>
+      </div>
+      <div class="workflow">
+        <a href="#studio"><h2>Proof Studio</h2><p>Run a synthetic sample or bring the files for a registered evaluation.</p><span>Open Studio</span></a>
+        <a href="#verify"><h2>Certificate verification</h2><p>Check the subject, current revocation status, and policy decision.</p><span>Open verifier</span></a>
+        <a href="#registry"><h2>On-chain registry</h2><p>Inspect the model, benchmark, profile, and policy behind a certificate.</p><span>Browse records</span></a>
+      </div>
+    </section>
+    <section id="studio" class="view" aria-labelledby="studio-title" hidden>
+      <div class="pagehead"><h1 id="studio-title">Proof Studio</h1><p>Generate and check Groth16 proofs in this browser. Use synthetic data for this Testnet experiment.</p></div>
+      <div class="studio-grid">
+        <div class="panel">
+          <div class="choices" aria-label="Proof Studio task">
+            <button type="button" data-mode="sample" aria-pressed="true">Sample</button>
+            <button type="button" data-mode="generate" aria-pressed="false">Generate</button>
+            <button type="button" data-mode="import" aria-pressed="false">Import proof</button>
+          </div>
+          <div id="studio-sample" class="form-stack">
+            <h2>Four-row classifier</h2>
+            <p>Generate a fresh proof with a local development key. The score is public. The four input rows stay in memory on this device.</p>
+            <button class="button primary" type="button" id="run-sample">Generate sample proof</button>
+          </div>
+          <form id="studio-generate" class="form-stack" hidden>
+            <h2>Prove a registered evaluation</h2>
+            <p>Use the reference four-row relation and files that match an active Testnet profile. <a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/usage.md">Prepare evaluation files</a></p>
+            <label>Verifier contract <input name="contract" required autocomplete="off" spellcheck="false" maxlength="56"></label>
+            <label>Registered profile ID <input name="profile" required autocomplete="off" spellcheck="false" maxlength="64"></label>
+            <label>Subject’s Stellar account <input name="subject" required autocomplete="off" spellcheck="false" maxlength="56"></label>
+            <label>Private witness (JSON) <input name="witness" type="file" accept=".json,application/json" required></label>
+            <label>Matching proving key <input name="key" type="file" required></label>
+            <button class="button primary" type="submit">Generate proof locally</button>
+          </form>
+          <form id="studio-import" class="form-stack" hidden>
+            <h2>Open a proof package</h2>
+            <p>A Zyronix proof package contains public evaluation data and its key or Testnet binding.</p>
+            <label>Proof package (JSON) <input name="bundle" type="file" accept=".json,application/json" required></label>
+            <button class="button primary" type="submit">Check proof</button>
+          </form>
+        </div>
+        <div class="panel output" id="proof-panel">
+          <h2>Proof result</h2>
+          <p id="proof-status" class="status" role="status" aria-live="polite">Run a sample, generate a proof, or open a package.</p>
+          <div id="proof-output" hidden>
+            <dl class="facts" id="proof-facts"></dl>
+            <div class="actions"><button class="button" id="download-proof" type="button">Download proof</button><a class="button" id="sample-certificate" href="#verify" data-open-certificate>Check published sample</a></div>
+            <div id="certify-actions" class="form-stack" hidden>
+              <button type="button" class="button primary" id="prepare-transaction">Connect wallet and simulate</button>
+              <div id="transaction-review" class="form-stack" hidden>
+                <dl class="facts" id="transaction-facts"></dl>
+                <button type="button" class="button primary" id="sign-transaction">Sign and submit on Testnet</button>
+              </div>
+              <p id="transaction-status" class="status" role="status" aria-live="polite"></p>
+              <div class="actions"><a id="transaction-link" hidden target="_blank" rel="noopener noreferrer">View submitted transaction</a><a id="new-certificate" hidden href="#verify">Check this certificate</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="verify" class="view" aria-labelledby="verify-title" hidden>
+      <div class="pagehead"><h1 id="verify-title">Verify a certificate</h1><p>Read live Testnet state. Get the expected subject from the application or person asking for verification.</p></div>
+      <div class="studio-grid">
+        <form class="panel form-stack" id="verify-form">
+          <h2>Certificate details</h2>
+          <label>Verifier contract <input name="contract" maxlength="56" required autocomplete="off" spellcheck="false"></label>
+          <label>Certificate ID <input name="certificate" maxlength="64" required autocomplete="off" spellcheck="false"></label>
+          <label>Expected subject <input name="subject" maxlength="56" autocomplete="off" spellcheck="false"></label>
+          <label>Policy ID <input name="policy" maxlength="64" autocomplete="off" spellcheck="false"></label>
+          <label>Policy version <input name="version" type="number" min="1" max="4294967295" placeholder="Current version"></label>
+          <div class="actions"><button class="button primary" type="submit">Check certificate</button><button class="button" id="load-certificate" type="button">Use published example</button></div>
+        </form>
+        <div class="panel output">
+          <h2>Verification result</h2>
+          <p class="status" id="verify-status" role="status" aria-live="polite">Enter certificate details or load the published example.</p>
+          <dl class="facts" id="verify-facts" hidden></dl>
+          <div class="actions"><a id="verify-profile" href="#registry" hidden>Inspect its profile</a><a id="verify-transaction" hidden target="_blank" rel="noopener noreferrer">View issuance transaction</a></div>
+        </div>
+      </div>
+    </section>
+    <section id="registry" class="view" aria-labelledby="registry-title" hidden>
+      <div class="pagehead"><h1 id="registry-title">On-chain registry</h1><p>Look up a record on Stellar Testnet. Follow linked records to see exactly what a profile and policy refer to.</p></div>
+      <div class="studio-grid">
+        <div class="panel form-stack">
+          <form class="form-stack" id="registry-form">
+            <label>Verifier contract <input name="contract" maxlength="56" required autocomplete="off" spellcheck="false"></label>
+            <label>Record type <select name="kind"><option value="profile">Profile</option><option value="model">Model</option><option value="benchmark">Benchmark</option><option value="policy">Policy</option></select></label>
+            <label>Record ID <input name="id" maxlength="64" required autocomplete="off" spellcheck="false"></label>
+            <button class="button primary" type="submit">Look up record</button>
+          </form>
+          <div class="registry-shortcuts" aria-label="Example records">
+            <button type="button" data-sample-record="profile">Example profile</button><button type="button" data-sample-record="model">Model</button>
+            <button type="button" data-sample-record="benchmark">Benchmark</button><button type="button" data-sample-record="policy">Policy</button>
+          </div>
+        </div>
+        <div class="panel output">
+          <h2>Registry record</h2>
+          <p class="status" id="registry-status" role="status" aria-live="polite">Choose an example or enter an ID.</p>
+          <dl class="facts" id="registry-facts" hidden></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <p>Experimental BN254 · use synthetic data only · Testnet can reset</p>
+    <nav aria-label="Project references"><a href="./explorer/">Classic explorer</a><a href="https://github.com/Zyronix-protocol/Zyronix/tree/main/docs">Docs</a><a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning">Curve advisory</a></nav>
+  </footer>
 </body>
 </html>

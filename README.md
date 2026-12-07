@@ -117,6 +117,7 @@ A true verdict is limited to the selected verifier, policy, certificate and expe
 
 ```sh
 npm ci --ignore-scripts
+rustup target add wasm32-unknown-unknown
 npm run site:build
 npm run site
 ```
@@ -135,6 +136,7 @@ bash scripts/ml-proof-smoke.sh target/debug/zyronix-prover
 npm ci --ignore-scripts
 npm test
 node --test explorer/logic.test.mjs apps/website/site.test.mjs
+rustup target add wasm32-unknown-unknown
 npm run site:build
 
 python3 -m venv .venv

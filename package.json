@@ -16,6 +16,7 @@
     "site": "npm run site:build && python3 -m http.server 3001 --bind 127.0.0.1 --directory dist/site"
   },
   "dependencies": {
+    "@stellar/freighter-api": "6.0.1",
     "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {

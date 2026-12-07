@@ -56,7 +56,9 @@ jobs:
       - run: node --test explorer/logic.test.mjs
       - run: npm run explorer:build
       - run: node --test apps/website/site.test.mjs
+      - run: rustup target add wasm32-unknown-unknown
       - run: npm run site:build
+      - run: node --test apps/website/studio.test.mjs
       - run: node dist/cli/main.js --help
       - run: node dist/cli/main.js maintenance --help
       - run: npm audit --audit-level=high
