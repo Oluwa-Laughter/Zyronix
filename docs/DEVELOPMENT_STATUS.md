@@ -1,0 +1,19 @@
+# Development status — 2026-12-07
+
+## Handover baseline
+
+PR [#6](https://github.com/Zyronix-protocol/Zyronix/pull/6) merged into main at d20ba0c0fc7c4c5b13f4d24e2ba12a45bbc56312. [CI run 47843229577](https://github.com/Zyronix-protocol/Zyronix/actions/runs/47843229577) completed successfully for Rust, TypeScript and Python. These are existing GitHub results, not tests rerun in the handover session.
+
+Implemented in the baseline: four-row private binary classifier; Arkworks Groth16 prover; native Soroban BN254 verifier; model/benchmark/profile registries; subject-bound certificates and policy checks; Rust/TypeScript/Python clients; CLI; read-only explorer.
+
+[Verifier receipt](deployments/testnet.json) and [downstream gate receipt](deployments/policy-gate.json) report a successful proof, altered score rejection in simulation and wrong-subject denial. Current chain availability has not been independently checked in this handover. Testnet can reset.
+
+## Current limitations
+
+Reference circuit only; developer-generated setup; no independent audit; limited governance, storage lifecycle and history indexing. Public score and metadata remain visible. The explorer is not an authority for arbitrary contracts.
+
+## Next priorities
+
+Implement event ingestion with explicit continuity gaps (#1); storage maintenance (#2); independent proof and resource regressions (#3); ceremony transcript (#4); recoverable administration and immutable policy versioning (#5). Expand evaluation support only with exact relations and measured resource bounds.
+
+The project owner requires all Git operations through the connected GitHub app rather than the remote machine account.

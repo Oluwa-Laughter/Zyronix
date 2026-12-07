@@ -1,5 +1,9 @@
 # Zyronix Protocol
 
+**Private Intelligence. Public Proof.**
+
+[Product](PRODUCT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Brand](docs/brand.md)
+
 Zyronix verifies private benchmark results on Stellar. A Soroban contract verifies an Arkworks Groth16 proof over BN254 using Stellar's native curve operations. The contract issues a certificate for a Stellar address. Other contracts can check that certificate against a trust policy.
 
 This first release candidate demonstrates a binary classifier with two unsigned 8-bit features and four private, labeled benchmark rows. The proof binds the number of correct predictions to registered commitments. Model parameters and benchmark rows stay with the prover. The evaluation score, subject, commitments and certification metadata are public.
