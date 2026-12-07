@@ -15,6 +15,7 @@ const element = <T extends HTMLElement>(name: string) => document.getElementById
 const form = element<HTMLFormElement>("lookup");
 const contract = element<HTMLInputElement>("contract");
 const certificate = element<HTMLInputElement>("certificate");
+const kindSelect = element<HTMLSelectElement>("record-kind");
 const policy = element<HTMLInputElement>("policy");
 const expected = element<HTMLInputElement>("expected-subject");
 const sampleButton = element<HTMLButtonElement>("sample");
@@ -22,6 +23,7 @@ const submitButton = element<HTMLButtonElement>("submit");
 const status = element("status");
 const message = element("message");
 const details = element("details");
+const registryDetails = element("registry-details");
 const transaction = element<HTMLAnchorElement>("transaction");
 
 function renderStatus(label: string, description: string, style = "") {
@@ -31,13 +33,46 @@ function renderStatus(label: string, description: string, style = "") {
 }
 
 let example: Example | undefined;
+const recordNames = {
+  certificate: "Certificate", model: "Model", benchmark: "Benchmark", profile: "Profile", policy: "Policy",
+} as const;
+type RecordKind = keyof typeof recordNames;
+
+function updateKind(value: string) {
+  const kind = Object.hasOwn(recordNames, value) ? value as RecordKind : "certificate";
+  kindSelect.value = kind;
+  element("record-id-label").textContent = `${recordNames[kind]} ID`;
+  element("policy-fields").hidden = kind !== "certificate";
+  submitButton.textContent = kind === "certificate" ? "Check certificate" : "Look up record";
+}
+
+async function registryRows(client: ZyronixClient, kind: Exclude<RecordKind, "certificate">, identifier: string) {
+  if (kind === "model" || kind === "benchmark") {
+    const artifact = await client.artifact(kind, identifier);
+    return artifact && { Owner: artifact.owner, Commitment: artifact.commitment };
+  }
+  if (kind === "profile") {
+    const profile = await client.profile(identifier);
+    return profile && {
+      Model: profile.model, Benchmark: profile.benchmark, Circuit: profile.circuit,
+      Status: await client.profileActive(identifier) ? "Active" : "Disabled",
+    };
+  }
+  const rule = await client.policy(identifier);
+  return rule && {
+    Profile: rule.profile, "Minimum correct rows": String(rule.min_score),
+    "Maximum age in ledgers": String(rule.max_age_ledgers), Status: rule.active ? "Active" : "Inactive",
+  };
+}
 
 async function lookup() {
   const contractId = contract.value.trim();
   const certificateId = certificate.value.trim().toLowerCase();
-  const policyId = policy.value.trim().toLowerCase();
-  const expectedSubject = expected.value.trim();
+  const kind = kindSelect.value as RecordKind;
+  const policyId = kind === "certificate" ? policy.value.trim().toLowerCase() : "";
+  const expectedSubject = kind === "certificate" ? expected.value.trim() : "";
   details.hidden = true;
+  registryDetails.hidden = true;
   transaction.hidden = true;
   if (!example) return;
   const reference = contractId === example.contract;
@@ -55,6 +90,28 @@ async function lookup() {
   renderStatus("Checking", "Reading the selected contract from Stellar Testnet…");
   try {
     const client = new ZyronixClient(contractId, example.source);
+    const url = new URL(window.location.href);
+    if (kind !== "certificate") {
+      const rows = await registryRows(client, kind, certificateId);
+      if (!rows) {
+        renderStatus("Record unavailable", "The contract returned no record for this ID.", "bad");
+        return;
+      }
+      registryDetails.replaceChildren(...Object.entries(rows).map(([name, value]) => {
+        const row = document.createElement("div");
+        const label = document.createElement("dt");
+        const detail = document.createElement("dd");
+        label.textContent = name;
+        detail.textContent = value;
+        row.append(label, detail);
+        return row;
+      }));
+      registryDetails.hidden = false;
+      renderStatus("Record found", "Read from the selected contract on Stellar Testnet.");
+      url.search = new URLSearchParams({ contract: contractId, type: kind, id: certificateId }).toString();
+      window.history.replaceState(null, "", url);
+      return;
+    }
     const cert = await client.certificate(certificateId);
     if (!cert) {
       renderStatus("Certificate unavailable", "The contract returned no certificate for this ID.", "bad");
@@ -83,11 +140,11 @@ async function lookup() {
     const verdict = policyVerdict({ reference, policyId, expectedSubject, revoked: cert.revoked,
       profileActive: active, policyExists, satisfied });
     renderStatus(verdict.label, verdict.description, verdict.style);
-    const url = new URL(window.location.href);
     url.search = new URLSearchParams({ contract: contractId, certificate: certificateId, policy: policyId, subject: expectedSubject }).toString();
     window.history.replaceState(null, "", url);
   } catch (error) {
     details.hidden = true;
+    registryDetails.hidden = true;
     transaction.hidden = true;
     const description = error instanceof Error && /restoration/i.test(error.message)
       ? "The contract or its records require ledger restoration. No trust verdict is available."
@@ -100,6 +157,7 @@ async function lookup() {
 
 function loadExample() {
   if (!example) return;
+  updateKind("certificate");
   contract.value = example.contract;
   certificate.value = example.certificate;
   policy.value = example.policy;
@@ -107,6 +165,7 @@ function loadExample() {
 }
 
 form.addEventListener("submit", (event) => { event.preventDefault(); void lookup(); });
+kindSelect.addEventListener("change", () => updateKind(kindSelect.value));
 sampleButton.addEventListener("click", () => { loadExample(); void lookup(); });
 
 async function initialize() {
@@ -116,9 +175,10 @@ async function initialize() {
     if (!response.ok) throw new Error("Example unavailable");
     example = await response.json() as Example;
     const query = new URLSearchParams(window.location.search);
-    if (query.has("contract") && query.has("certificate")) {
+    if (query.has("contract") && (query.has("certificate") || query.has("id"))) {
+      updateKind(query.get("type") ?? "certificate");
       contract.value = query.get("contract") ?? "";
-      certificate.value = query.get("certificate") ?? "";
+      certificate.value = query.get("certificate") ?? query.get("id") ?? "";
       policy.value = query.get("policy") ?? "";
       expected.value = query.get("subject") ?? "";
     } else {

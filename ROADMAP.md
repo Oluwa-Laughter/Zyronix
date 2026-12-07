@@ -26,3 +26,7 @@ Prioritize issues [#1](https://github.com/Zyronix-protocol/Zyronix/issues/1), [#
 For each release, record exact test results and observed deployment state in [development status](docs/DEVELOPMENT_STATUS.md).
 
 Atlas progress: [Atlas16](docs/atlas.md) now proves a private correct count meeting a public bound over sixteen rows. The Rust and independent Python proof checks passed; versioned on-chain certification and measured ledger costs remain outstanding.
+
+## Production proof curve
+
+The 6 December 2026 BN254 advisory makes a reviewed alternative curve and new proof artifacts prerequisites for production trust. Evaluate Stellar CAP-0059 BLS12-381 with a separately versioned ABI, independent fixtures, resource measurements and reviewed setup procedures. See [ADR 0001](docs/adr/0001-bn254-demo-scope.md).

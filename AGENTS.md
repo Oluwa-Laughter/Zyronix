@@ -19,3 +19,5 @@ Zyronix is Stellar-native zero-knowledge ML verification infrastructure, not a p
 - Maintain CHANGELOG.md, contribution instructions and reproducible documentation. Keep evidence distinct from research and planned capabilities.
 
 - Atlas16 is a distinct experimental threshold relation. Never admit an Atlas key into the v1 exact-score certificate profile. Run both smoke scripts and the independent verifier suite for circuit changes. Preserve domain-separated commitments and explicit relation semantics.
+
+- BN254 is for synthetic demonstrations after the December 2026 curve advisory. Keep its Stellar Mainnet guard and require an independently reviewed alternative for production. Read docs/security/threat-model.md.

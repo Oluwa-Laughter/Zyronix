@@ -27,7 +27,7 @@ flowchart LR
 | Certificate | SHA-256 of Soroban XDR `(profile, subject, nonce)` | Subject, with a valid profile proof |
 | Policy | Administrator-selected 32-byte value | Administrator |
 
-Artifact IDs include the owner and a domain symbol so another account cannot reserve an owner's ID. Artifact and profile contents are immutable after registration. A profile can be disabled permanently. Revocation persists with the certificate record. Policy IDs resolve to current admin-controlled rules and can change as governance evolves. Publish a new policy ID when integrators need a separate rule identity.
+Artifact IDs include the owner and a domain symbol so another account cannot reserve an owner's ID. Artifact and profile contents are immutable after registration. A profile can be disabled permanently. Revocation persists with the certificate record. A mutable policy head follows administrator changes. An immutable numbered rule version retains its parameters while checking live revocation, profile status and age. See the [governance runbook](governance.md).
 
 The verifier accepts five field elements in a fixed order. It checks canonical scalars, rejects identity proof points and checks key shape before storing the profile. Stellar's BN254 host validates curve encodings and checks G2 subgroup membership. Malformed points can return a host error. A well-formed proof that fails its pairing equation returns `InvalidProof`. The contract emits `Certified` and `Revoked` events for consumers with durable indexing.
 
@@ -51,7 +51,7 @@ A contract address can serve as a subject through Soroban authorization. An inte
 - **Scope of a capability.** A successful policy check establishes benchmark performance and proof submission authorized by a subject. Stronger claims about software identity and live execution require additional, explicitly proven bindings.
 - **Privacy.** The score, nonce, subject, profiles and commitments are public. Low-entropy witnesses need independent random salts. Disclosure of a salt reduces protection against guessing. Off-chain witness files stay private.
 - **Freshness.** Policy age measures the issuance ledger. A fresh proof can re-evaluate old committed artifacts. Dataset freshness needs separately governed benchmark versions.
-- **Lifecycle.** The admin can change policy rules, revoke certificates and disable profiles. The present contract has no admin rotation entry point. Choose the administrative address and its underlying signer policy before deployment.
+- **Lifecycle.** The admin can change policy rules, revoke certificates and disable profiles. Administrators can nominate a successor who must authorize acceptance before its expiry. The original Testnet deployment needs a fresh migration and certificate re-issuance to gain governance support.
 
 
 ## Off-chain component boundaries
@@ -74,3 +74,5 @@ The reference circuit descriptor measured 1,636 constraints, 1,630 witness varia
 A false mathematical proof, malformed artifact, unauthorized call, unknown certificate, stale policy, RPC error or archived state must never be converted into a successful authorization. The indexer commits event rows and checkpoint atomically and records explicit continuity gaps; the API exposes coverage and is not authoritative. Use receipt-derived storage maintenance to plan renewals and restoration; production operations require reviewed signers, actual resource measurements and recovery exercises.
 
 Proof generation is intentionally off-chain; native pairing verification and policy checks are on-chain. Scaling larger relations requires new reviewed profiles, bounded commitment encoding, appropriate policy semantics and measured cost, not merely an increased input parameter. See [scaling](scaling.md), [Stellar integration](stellar.md) and [privacy](privacy.md).
+
+See the [threat model](security/threat-model.md) for the current BN254 security status and the [storage operator runbook](storage-maintenance.md) for renewal and recovery.

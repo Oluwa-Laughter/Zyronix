@@ -26,7 +26,10 @@ A guide for model developers, protocol engineers, Stellar integrators, contribut
 
 - [ML toolkit](../tools/ml/README.md)
 - [Independent verification](../tools/verify/README.md)
-- [Local setup provenance](../tools/provenance/README.md)
+- [Local setup integrity](../tools/provenance/README.md) and [signed development provenance](trusted-setup.md)
+- [Independent gnark vectors and WASM budgets](interop.md)
+- [Administrator rotation and policy versions](governance.md)
+- [Current threat model](security/threat-model.md) and [competitive landscape](research/COMPETITIVE_LANDSCAPE.md)
 - [History indexer and API](../services/indexer/README.md)
 - [Website](../apps/website/README.md)
 

@@ -21,10 +21,16 @@ test("approved palette and accessibility basics", () => {
   assert.match(html, /Skip to content/);
 });
 test("reference scope is clearly disclosed", () => {
-  assert.match(html, /Experimental, not audited/);
+  assert.match(html, /BN254 demonstrations only/);
+  assert.match(html, /Independent audit pending/);
+  assert.match(html, /bn254-security-warning/);
   assert.match(html, /Four private rows/);
   assert.match(html, /Testnet can reset/);
   assert.doesNotMatch(html, /production-ready/i);
+});
+test("legacy root certificate links are passed to the explorer", () => {
+  assert.match(js, /searchParams.has\("contract"\).*searchParams.has\("certificate"\)/);
+  assert.match(js, /location.replace\(explorer\)/);
 });
 test("copy control has an accessible fallback", () => {
   assert.match(html, /id="copy"/);

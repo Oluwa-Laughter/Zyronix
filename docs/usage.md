@@ -124,8 +124,8 @@ Use a fresh database and actual retained ledger for the chosen contract.
 
 ```sh
 python3 services/indexer/indexer.py --db /tmp/zyronix-history.db \
-  --contract CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR \
-  sync --start-ledger 6113850 --window 1
+  --contract CCI4WYGO5RZUI2XVN4UMUMEHVIUIXJBUGMZNX432SIDQQVUE7UHVBMXE \
+  sync --start-ledger 6126228 --window 1
 python3 services/indexer/api.py --db /tmp/zyronix-history.db
 ```
 
@@ -136,7 +136,7 @@ python3 scripts/storage_maintenance.py docs/deployments/testnet.json --offline
 python3 scripts/storage_maintenance.py docs/deployments/testnet.json
 ```
 
-This is read-only and outputs unsigned maintenance plans; no transactions are submitted. See [storage maintenance](storage-maintenance.md).
+The Python planner is read-only. Use `node dist/cli/main.js maintenance --help` for simulation and fee-capped submission. See [storage maintenance](storage-maintenance.md).
 
 ## 8. Troubleshooting
 

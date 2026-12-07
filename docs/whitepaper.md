@@ -56,3 +56,7 @@ Groth16 requires a circuit-specific trusted setup. The demo generates its parame
 ## Independent verification and circuit integrity
 
 The public development vector is independently checked through [py_ecc verification](../tools/verify/README.md), including altered score/context, malformed points and G2 subgroup rejection. The prover's setup-mode R1CS descriptor exports the actual matrices without witness assignments. The measured reference shape is 1,636 constraints, 1,630 witness variables and six instance variables including the constant-one slot. The [local manifest](../tools/provenance/README.md) binds source, lockfile, executable, matrix digest and key artifacts, but does not establish a verifiable ceremony or prove the key was generated for the descriptor.
+
+## Curve security status
+
+BN254 verification is retained for synthetic demonstrations following the [6 December 2026 warning](https://blog.ethereum.org/2026/12/06/bn254-security-warning). The [signed development provenance workflow](trusted-setup.md) verifies artifact and reviewer identity, with production setup assurance requiring a separately reviewed protocol on a suitable curve.

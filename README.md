@@ -9,6 +9,8 @@
 
 [Documentation](docs/README.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+> The BN254 verifier is for synthetic demonstrations on Testnet or a local network. See the [security advisory and scope](SECURITY.md#bn254-demonstrations).
+
 ## What is Zyronix?
 
 Zyronix enables a developer to prove a precisely defined machine-learning evaluation without publicly revealing the model parameters or benchmark rows. A native Soroban verifier checks the Groth16 proof over BN254 and issues an address-bound certificate. Other Stellar smart contracts can enforce a policy against that certificate at the point of authorization.
@@ -45,13 +47,13 @@ The model and benchmark owners register salted commitments. The administrator an
 | ML preparation | Python | Restricted deterministic integer classifier, strict CSV, private witness export |
 | Prover | Rust / Arkworks | Groth16 setup, commitments, proof, local verification, R1CS export |
 | Independent verifier | Python / py_ecc | CAP-0074 point encoding, canonical scalars, G2 subgroup, pairing |
-| Provenance | Python + prover | Source/lockfile, binary, circuit, key integrity; not an MPC ceremony |
+| Provenance | Python + prover | Local artifact integrity and signed reviewer provenance for development |
 | Verifier and registries | Soroban | Native verification, model/benchmark/profile registration |
-| Certification and policies | Soroban | Subject-bound certificate, score, freshness, revocation, profile status |
+| Certification and policies | Soroban | Subject-bound certificate, revocation, versioned rules and administrator rotation |
 | Developer SDKs | Rust, TypeScript, Python | Typed contract interfaces, reads and unsigned writes |
-| CLI | TypeScript | Deployment/demo, context, certificate, policy and certification |
+| CLI | TypeScript | Deploy, certify, manage registries and policies, and simulate storage maintenance |
 | History indexer/API | Python + SQLite | Checkpointed Certified/Revoked ingestion; read-only API |
-| Storage maintenance | Python + Stellar CLI | Read-only TTL inspection, unsigned renewal/restore planning |
+| Storage maintenance | Python and TypeScript | TTL inspection, unsigned planning and fee-capped renewal/restore |
 | Website and explorer | HTML/CSS/TypeScript | Local static builds, reference Testnet inspection |
 | Atlas16 threshold circuit | Rust / Python | Experimental 16-row private-score proof; not yet certified on-chain |
 | Larger neural models, agent passports | Planned | Require new reviewed relations and integration evidence |
@@ -89,9 +91,9 @@ Try the separate experimental [Atlas16 hidden-score relation](docs/atlas.md): `b
 
 The existing reference deployment has recorded successful native proof verification, certificate issuance, changed-score rejection in simulation and a separate policy gate contract. Testnet can reset or archive data; always inspect current chain state.
 
-- Contract: `CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR`
+- Contract: `CCI4WYGO5RZUI2XVN4UMUMEHVIUIXJBUGMZNX432SIDQQVUE7UHVBMXE`
 - [Deployment receipt](docs/deployments/testnet.json)
-- [Certification transaction](https://stellar.expert/explorer/testnet/tx/74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f)
+- [Certification transaction](https://stellar.expert/explorer/testnet/tx/29a07e4391285db902c877d9351f3b775e1b3c4c61b8714e30ba111ef10f2c3b)
 - [Cross-contract policy gate receipt](docs/deployments/policy-gate.json)
 - [Recorded live indexer/storage observation](services/indexer/fixtures/testnet-observation.json)
 - [Reproduce the Testnet workflow](docs/testnet.md)
@@ -102,7 +104,7 @@ Read a certificate without signing:
 npm ci --ignore-scripts
 npm run build
 export ZYRONIX_SOURCE_ACCOUNT=GBZDITC2XBS3TYV5JSBPEH6BGU5FQLXGD6FB3XBSGCODSDMKAH3CN3RS
-CONTRACT=CCSZUZGOJ46QNY2IVJJHRG7WFFNTKCBTR7GPBORNL4BJ7ZJP6UM2MDWR
+CONTRACT=CCI4WYGO5RZUI2XVN4UMUMEHVIUIXJBUGMZNX432SIDQQVUE7UHVBMXE
 CERT=98531eee77bfe23463c02674ad9e62712086fd18b0a4e7b53f421ce9c09260af
 POLICY=3318e52c6d937d7a3ad4e8126607fdb3574e69110038d8ae18178c0a58be1404
 npm run cli -- certificate "$CONTRACT" "$CERT"
@@ -119,7 +121,7 @@ npm run site:build
 npm run site
 ```
 
-Open http://127.0.0.1:3001 for the combined static site and explorer. The explorer at /explorer/ reads Testnet via RPC, distinguishes custom contracts from the pinned reference address and requires an expected subject for a positive policy result. The website is also buildable alone using node apps/website/build.mjs. The repository does not claim a new public production deployment.
+Open http://127.0.0.1:3001 for the combined static site and explorer. The explorer at /explorer/ reads Testnet via RPC, distinguishes custom contracts from the pinned reference address and requires an expected subject for a positive policy result. The website is also buildable alone using node apps/website/build.mjs. The [public protocol site](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/) and [Testnet explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/explorer/) serve the demonstration.
 
 ## Test the software
 

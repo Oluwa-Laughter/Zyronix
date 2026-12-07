@@ -15,4 +15,8 @@ Include the affected commit, precise threat, public/synthetic reproduction, expe
 
 ## Review boundaries
 
-Read [privacy and threat model](docs/privacy.md), [whitepaper](docs/whitepaper.md) and [protocol reference](docs/protocol-reference.md). The setup manifest checks local integrity only; it does not verify a ceremony. Independent pairing verification checks a supplied key, not circuit provenance. A positive certificate policy does not establish general AI safety or ongoing execution. Any production deployment requires independent review, signer governance, restoration drills, network-specific resource budgets and incident response.
+Read [privacy and threat model](docs/privacy.md), [whitepaper](docs/whitepaper.md) and [protocol reference](docs/protocol-reference.md). The [signed setup record](docs/trusted-setup.md) establishes development provenance. It does not verify multiparty setup contributions. Independent pairing verification checks a supplied key, not circuit provenance. A positive certificate policy does not establish general AI safety or ongoing execution. Any production deployment requires independent review, signer governance, restoration drills, network-specific resource budgets and incident response.
+
+## BN254 demonstrations
+
+The Ethereum Foundation advised treating BN254 as insecure against classical attackers on 6 December 2026. Zyronix retains BN254 for synthetic Testnet and local demonstrations. The updated contract rejects profile registration and certification on Stellar Mainnet, and both policy evaluation methods deny authorization there. Testnet transactions establish what the runtime executed. Production certification requires a separately reviewed proof curve, verifier, circuit and setup. [Ethereum Foundation warning](https://blog.ethereum.org/2026/12/06/bn254-security-warning)

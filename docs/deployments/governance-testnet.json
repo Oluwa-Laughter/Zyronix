@@ -1,0 +1,46 @@
+{
+  "network": "testnet",
+  "verifier": "CCI4WYGO5RZUI2XVN4UMUMEHVIUIXJBUGMZNX432SIDQQVUE7UHVBMXE",
+  "policy": "72fac3e3bb3d80be86bba53fd86a95d46b71341ad9548d90e451417b4a5c9437",
+  "certificate": "c66b5e9717c6f7a37a808d192bf9f183c86eb92e8ea047a40bb36f6a754aa750",
+  "initial_admin": "GBZDITC2XBS3TYV5JSBPEH6BGU5FQLXGD6FB3XBSGCODSDMKAH3CN3RS",
+  "successor": "GD64V6ZX5RLHQUGDOJLGAMCVCYS6X2OONNMM5YQWEMMG5PCBHOQG6LAZ",
+  "final_admin": "GBZDITC2XBS3TYV5JSBPEH6BGU5FQLXGD6FB3XBSGCODSDMKAH3CN3RS",
+  "pinned_version": 1,
+  "final_policy_head": 3,
+  "pinned_authorized_during_head_deactivation": true,
+  "mutable_head_denied_during_deactivation": true,
+  "replayed_nomination_rejected": true,
+  "transactions": {
+    "deactivate": {
+      "hash": "a44b3c367f2ebac0c95520006a1436b287d6f3270e12664202c7cff7a08c16d3",
+      "ledger": 6126241,
+      "simulated_instructions": 1183503
+    },
+    "restore": {
+      "hash": "4aecb08ada37ed697b1719cf9b497effdd51e7d40eb6bb8e75fbd409b6517e8f",
+      "ledger": 6126242,
+      "simulated_instructions": 1183503
+    },
+    "nominate": {
+      "hash": "1d3cd6583f7c2191feb6973c90522c0b53ab64ae597a52c7b1a8410f700f4da9",
+      "ledger": 6126243,
+      "simulated_instructions": 750875
+    },
+    "accept": {
+      "hash": "8ce425da86fb5f3399842966ec1193cacc05e8dabfcea81acde07d30c2e56838",
+      "ledger": 6126244,
+      "simulated_instructions": 757780
+    },
+    "nominate_back": {
+      "hash": "9ffd9c7af1f5e0830526a71b71eeda4ade43ea036d10cb56a53204a99be44c5f",
+      "ledger": 6126245,
+      "simulated_instructions": 759795
+    },
+    "accept_back": {
+      "hash": "e89f710ac9dca8a940d0429fb066af79f2c8663c7ea2ce7bd7d3a894cd85cd81",
+      "ledger": 6126246,
+      "simulated_instructions": 757780
+    }
+  }
+}

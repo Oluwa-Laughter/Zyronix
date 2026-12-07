@@ -1,6 +1,6 @@
 # Development status — 2026-12-07
 
-## Handover baseline
+## Baseline history
 
 PR [#6](https://github.com/Zyronix-protocol/Zyronix/pull/6) merged into main at d20ba0c0fc7c4c5b13f4d24e2ba12a45bbc56312. [CI run 47843229577](https://github.com/Zyronix-protocol/Zyronix/actions/runs/47843229577) completed successfully for Rust, TypeScript and Python. These are existing GitHub results, not tests rerun in the handover session.
 
@@ -58,3 +58,13 @@ Added a detailed root overview and quickstart, product requirements and acceptan
 ## Atlas16 hidden-score experiment
 
 Implemented separate sixteen-row Groth16 threshold relation, domain-separated two-chunk dataset commitment and bounded comparison with private exact score. Actual measured shape: 2,127 constraints, 2,107 witness variables and six instance variables. Rust prover suite 8/8, ML suite 11/11, independent verifier suite 13/13, provenance 10/10 passed on LAUGHTER. Both fresh proof smoke scripts passed, including independent verification, wrong-key rejection across the two relations, unsatisfied threshold rejection and v1 setup integrity. Added native Soroban host interoperability test to the Rust CI suite; its CI result is pending at commit time. No Atlas deployment, certification or production readiness claimed. The v1 contract implementation is unchanged.
+
+## Reconciled issue work
+
+The integration preserves the existing Atlas16 experiment and approved logo, the Python indexer and read-only API, and the existing CLI paths. It adds explicit event identity validation and mid-request retention detection, a receipt-driven maintenance CLI, independent gnark vectors and metered release WASM, signed development setup provenance, administrator handover and immutable policy versions. The [current threat model](security/threat-model.md) documents the BN254 curve warning and the Mainnet guard.
+
+The hardened verifier ran on Testnet. The [certification receipt](deployments/testnet.json) records ledger **6,126,228** and the genuine synthetic 4/4 proof. The [policy gate](deployments/policy-gate.json) authorized the recorded subject and rejected another address. The [governance exercise](deployments/governance-testnet.json) round-tripped administrator authority, rejected nomination replay, and confirmed an immutable version remained usable while a later mutable head denied the same certificate. The indexer retrieved the event and restarted at ledger 6,126,229 with one record and no gap. The maintenance CLI inspected the same deployment's seven baseline entries at ledger 6,130,800.
+
+The production priorities are a suitable reviewed replacement curve and verifier, verified setup procedures on that curve, and independent security review. Atlas16 remains an experimental off-chain relation. Use the versioned policy interface together with authoritative live certificate and profile reads.
+
+The [local protocol 30 archival drill](deployments/local-archival-p30.json) executed renewal and restoration. The restored certificate kept identical key and value XDR and remained revoked. The restore charged 3,824 stroops in that local configuration. The published [explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/explorer/) displayed live certificate, policy, profile and model reads.

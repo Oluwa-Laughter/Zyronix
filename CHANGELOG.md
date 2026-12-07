@@ -2,6 +2,11 @@
 
 ## Unreleased — experimental development
 
+- Added two-step administrator handover, immutable policy versions, and related SDK and CLI methods while preserving the existing mutable policy interface.
+- Added independent gnark fixtures and native WASM resource checks, signed development setup provenance and bounded proving-key parsing.
+- Added receipt-driven maintenance simulation and fee-capped Testnet/Standalone submission, plus event cursor validation and explicit mid-request retention gaps.
+- Added registry lookups to the explorer and disabled BN254 profile admission, certification and policy acceptance on Stellar Mainnet after the curve advisory.
+
 - Added experimental Atlas16 threshold proof, 16-row witness preparation, independent verifier relation mode and cross-relation key rejection; no Atlas on-chain certificate deployment.
 
 - Added strict CSV-based integer ML training and private witness preparation with local metrics.
