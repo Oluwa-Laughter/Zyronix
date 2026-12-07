@@ -16,6 +16,7 @@ The checked-in [deployment receipt](docs/deployments/testnet.json) records the c
 - [Public verification explorer](https://zyronix-verification-explorer.ovallinen3.chatgpt.site/)
 - [Certification transaction](https://stellar.expert/explorer/testnet/tx/74b449435aec836879e3f506ab524a548946fa27ceea97a24420cd6b80230c2f)
 - [Deployment and CLI instructions](docs/testnet.md)
+- [Storage maintenance and recovery](docs/storage-maintenance.md)
 - [Architecture and security boundaries](docs/architecture.md)
 - [Technical whitepaper](docs/whitepaper.md)
 

@@ -29,3 +29,7 @@ Implemented loopback-only HTTP status and paginated/filterable event history end
 ## Public protocol website
 
 Added a responsive static protocol website using the official palette, real documentation links, honest reference implementation scope, deployment evidence and developer quickstart. Four source tests passed and the dependency-free site built on LAUGHTER. The combined site/explorer build is wired into CI; browser visual review and public deployment remain outstanding. The approved logo asset is not yet in the repository.
+
+## Storage lifecycle tooling
+
+Added receipt-driven, read-only TTL inspection and unsigned restore/extend planning for WASM, instance and five persistent keys. Nine tests passed on LAUGHTER, including independent Stellar CLI XDR round-trips for all seven ledger keys. The live P25+ restoration exercise and actual resource estimates are outstanding; issue #2 remains open.
