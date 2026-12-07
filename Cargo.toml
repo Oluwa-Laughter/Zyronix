@@ -1,5 +1,5 @@
 [workspace]
-members = ["contracts/zyronix", "crates/prover", "crates/sdk"]
+members = ["contracts/zyronix", "crates/prover", "crates/sdk", "crates/studio"]
 resolver = "2"
 
 [workspace.package]

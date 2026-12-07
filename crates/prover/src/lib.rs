@@ -20,9 +20,12 @@ use serde::{Deserialize, Serialize};
 
 pub mod atlas;
 mod fingerprint;
+mod key_codec;
 mod wire_verifier;
 
 pub use fingerprint::{constraint_fingerprint, ConstraintFingerprint};
+#[doc(hidden)]
+pub use key_codec::decode_key_for_shape;
 pub use wire_verifier::{validate_verifying_key, verify_evaluation};
 
 pub const ROWS: usize = 4;
