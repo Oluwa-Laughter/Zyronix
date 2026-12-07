@@ -1,5 +1,7 @@
 # Zyronix Protocol
 
+<img src="assets/brand/zyronix.webp" width="160" height="160" alt="Zyronix approved folded-Z logo">
+
 **Private Intelligence. Public Proof.**
 
 [Product](PRODUCT.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Development status](docs/DEVELOPMENT_STATUS.md) · [Brand](docs/brand.md)

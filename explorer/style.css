@@ -71,3 +71,7 @@ footer { display: flex; justify-content: space-between; gap: 12px; font-size: 0.
   .header-links { gap: 12px; }
   .metadata div { grid-template-columns: 1fr; gap: 4px; }
 }
+
+.scope { color: var(--accent); font: .77rem/1.5 var(--mono); margin: 0 0 12px; overflow-wrap: anywhere; }
+
+.brand-image { display: block; object-fit: contain; border-radius: 5px; }

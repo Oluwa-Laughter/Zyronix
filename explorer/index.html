@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Look up Zyronix benchmark certificates and check Stellar Testnet trust policies.">
   <title>Zyronix Verification Explorer</title>
+  <link rel="icon" type="image/webp" href="./zyronix.webp">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <header class="header">
     <div class="shell header-inner">
-      <a class="brand" href="./" aria-label="Zyronix explorer home"><span class="mark" aria-hidden="true">Z</span>Zyronix</a>
+      <a class="brand" href="./" aria-label="Zyronix explorer home"><img class="brand-image" src="./zyronix.webp" width="44" height="44" alt="">Zyronix</a>
       <div class="header-links">
         <span class="network"><i aria-hidden="true"></i> Stellar Testnet</span>
         <a href="https://github.com/Zyronix-protocol/Zyronix">GitHub</a>
@@ -36,6 +37,9 @@
           <input id="certificate" name="certificate" required autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 hexadecimal characters">
           <label for="policy">Policy ID <span class="optional">Optional</span></label>
           <input id="policy" name="policy" autocomplete="off" spellcheck="false" maxlength="64" placeholder="64 hexadecimal characters">
+          <label for="expected-subject">Expected subject <span class="optional">Required for policy check</span></label>
+          <input id="expected-subject" name="subject" autocomplete="off" spellcheck="false" maxlength="56" placeholder="G… or C…">
+          <p class="message">Use the address you intend to authorize. The certificate holder is not assumed to be that address.</p>
           <button class="primary" type="submit" id="submit">Check certificate</button>
         </form>
       </section>
@@ -44,17 +48,20 @@
           <h2 id="result-title">Ledger result</h2>
           <span class="tag" id="status" role="status" aria-live="polite">Ready</span>
         </div>
+        <p class="scope" id="scope">Reference configuration loading…</p>
         <p class="message" id="message">Enter a contract address and certificate ID to read the ledger.</p>
         <div id="details" hidden>
           <div class="score">
             <span class="score-label">Benchmark score</span>
-            <div><strong id="score"></strong><span class="denominator"> / 4</span></div>
+            <div><strong id="score"></strong><span class="denominator" id="denominator"> / 4</span></div>
           </div>
           <dl class="metadata">
             <div><dt>Subject</dt><dd id="subject"></dd></div>
             <div><dt>Profile</dt><dd id="profile"></dd></div>
             <div><dt>Issued at ledger</dt><dd id="issued"></dd></div>
             <div><dt>Certificate status</dt><dd id="certificate-status"></dd></div>
+            <div><dt>Evidence</dt><dd id="evidence"></dd></div>
+            <div><dt>Nonce</dt><dd id="nonce"></dd></div>
           </dl>
           <a id="transaction" class="transaction" hidden target="_blank" rel="noopener noreferrer">View certification transaction</a>
         </div>

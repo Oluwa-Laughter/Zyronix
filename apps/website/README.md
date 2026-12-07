@@ -1,6 +1,6 @@
 # Public website
 
-The public protocol site uses the approved Black, Prussian Blue, Orange, Alabaster Grey and White palette. It uses a typographic identity until the selected original logo asset is provided to the repository. No generated replacement is included.
+The public protocol site uses the approved Black, Prussian Blue, Orange, Alabaster Grey and White palette. The approved folded-Z logo is included as a web-optimized derivative under assets/brand.
 
 From the root: npm ci; npm run site:build; npm run site
 

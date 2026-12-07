@@ -1,11 +1,13 @@
 import { StrKey } from "@stellar/stellar-sdk";
 import { ZyronixClient } from "../sdk/typescript/src/index.js";
+import { policyVerdict } from "./logic.js";
 
 interface Example {
   contract: string;
   certificate: string;
   policy: string;
   source: string;
+  stored: { subject: string };
   transactions: { certify: { hash: string } };
 }
 
@@ -14,6 +16,7 @@ const form = element<HTMLFormElement>("lookup");
 const contract = element<HTMLInputElement>("contract");
 const certificate = element<HTMLInputElement>("certificate");
 const policy = element<HTMLInputElement>("policy");
+const expected = element<HTMLInputElement>("expected-subject");
 const sampleButton = element<HTMLButtonElement>("sample");
 const submitButton = element<HTMLButtonElement>("submit");
 const status = element("status");
@@ -33,16 +36,23 @@ async function lookup() {
   const contractId = contract.value.trim();
   const certificateId = certificate.value.trim().toLowerCase();
   const policyId = policy.value.trim().toLowerCase();
+  const expectedSubject = expected.value.trim();
   details.hidden = true;
+  transaction.hidden = true;
   if (!example) return;
+  const reference = contractId === example.contract;
+  element("scope").textContent = reference
+    ? "Reference deployment (Testnet; experimental)"
+    : "Custom contract — untrusted response";
   if (!StrKey.isValidContract(contractId) || !/^[a-f0-9]{64}$/.test(certificateId) ||
-      (policyId && !/^[a-f0-9]{64}$/.test(policyId))) {
-    renderStatus("Check the inputs", "Enter a Stellar contract address and 64-character hexadecimal identifiers.", "bad");
+      (policyId && !/^[a-f0-9]{64}$/.test(policyId)) ||
+      (expectedSubject && !StrKey.isValidEd25519PublicKey(expectedSubject) && !StrKey.isValidContract(expectedSubject))) {
+    renderStatus("Check the inputs", "Enter valid Stellar addresses and 64-character hexadecimal identifiers.", "bad");
     return;
   }
 
   submitButton.disabled = sampleButton.disabled = true;
-  renderStatus("Checking", "Reading the contract from Stellar Testnet…");
+  renderStatus("Checking", "Reading the selected contract from Stellar Testnet…");
   try {
     const client = new ZyronixClient(contractId, example.source);
     const cert = await client.certificate(certificateId);
@@ -51,33 +61,36 @@ async function lookup() {
       return;
     }
     element("score").textContent = String(cert.score);
+    element("denominator").textContent = reference ? " / 4 (reference circuit)" : " (reported)";
     element("subject").textContent = cert.subject;
     element("profile").textContent = cert.profile;
     element("issued").textContent = cert.issued_at.toLocaleString();
+    element("evidence").textContent = cert.evidence;
+    element("nonce").textContent = cert.nonce;
     const active = await client.profileActive(cert.profile);
-    element("certificate-status").textContent = cert.revoked ? "Revoked" : active ? "Active" : "Profile disabled";
-    transaction.hidden = !(contractId === example.contract && certificateId === example.certificate);
+    element("certificate-status").textContent = cert.revoked ? "Revoked" : active ? "Profile active" : "Profile disabled";
+    transaction.hidden = !(reference && certificateId === example.certificate);
     transaction.href = `https://stellar.expert/explorer/testnet/tx/${example.transactions.certify.hash}`;
     details.hidden = false;
 
-    if (!policyId) {
-      renderStatus("Certificate found", "Enter a policy ID to evaluate the current trust rules.");
-    } else {
+    let policyExists: boolean | undefined;
+    let satisfied: boolean | undefined;
+    if (reference && policyId && expectedSubject && !cert.revoked && active) {
       const rules = await client.policy(policyId);
-      if (!rules) {
-        renderStatus("Policy unavailable", "The certificate exists. The contract returned no policy for this ID.", "bad");
-      } else if (await client.satisfies(policyId, certificateId, cert.subject)) {
-        renderStatus("Policy satisfied", "The certificate satisfies the contract’s current trust rules.", "good");
-      } else {
-        renderStatus("Policy unsatisfied", "The contract returned false for this certificate and policy.", "bad");
-      }
+      policyExists = rules !== null;
+      if (policyExists) satisfied = await client.satisfies(policyId, certificateId, expectedSubject);
     }
+    const verdict = policyVerdict({ reference, policyId, expectedSubject, revoked: cert.revoked,
+      profileActive: active, policyExists, satisfied });
+    renderStatus(verdict.label, verdict.description, verdict.style);
     const url = new URL(window.location.href);
-    url.search = new URLSearchParams({ contract: contractId, certificate: certificateId, policy: policyId }).toString();
+    url.search = new URLSearchParams({ contract: contractId, certificate: certificateId, policy: policyId, subject: expectedSubject }).toString();
     window.history.replaceState(null, "", url);
   } catch (error) {
+    details.hidden = true;
+    transaction.hidden = true;
     const description = error instanceof Error && /restoration/i.test(error.message)
-      ? "The contract or its records require ledger restoration."
+      ? "The contract or its records require ledger restoration. No trust verdict is available."
       : "Confirm the contract is on Testnet and try again. Testnet resets can remove older deployments.";
     renderStatus("Ledger read failed", description, "bad");
   } finally {
@@ -90,6 +103,7 @@ function loadExample() {
   contract.value = example.contract;
   certificate.value = example.certificate;
   policy.value = example.policy;
+  expected.value = example.stored.subject;
 }
 
 form.addEventListener("submit", (event) => { event.preventDefault(); void lookup(); });
@@ -106,9 +120,11 @@ async function initialize() {
       contract.value = query.get("contract") ?? "";
       certificate.value = query.get("certificate") ?? "";
       policy.value = query.get("policy") ?? "";
+      expected.value = query.get("subject") ?? "";
     } else {
       loadExample();
     }
+    submitButton.disabled = sampleButton.disabled = false;
     await lookup();
   } catch {
     renderStatus("Configuration unavailable", "Reload this page to try again.", "bad");

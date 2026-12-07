@@ -33,3 +33,7 @@ Added a responsive static protocol website using the official palette, real docu
 ## Storage lifecycle tooling
 
 Added receipt-driven, read-only TTL inspection and unsigned restore/extend planning for WASM, instance and five persistent keys. Nine tests passed on LAUGHTER, including independent Stellar CLI XDR round-trips for all seven ledger keys. The live P25+ restoration exercise and actual resource estimates are outstanding; issue #2 remains open.
+
+## Explorer trust boundaries and approved brand asset
+
+The explorer requires an independently supplied expected subject for policy verdicts, distinguishes arbitrary contract responses from the reference address, exposes evidence and nonce, and hides stale results on errors. Four new verdict tests passed on LAUGHTER; the existing three SDK tests and four website checks passed again. TypeScript compilation and the combined website/explorer build succeeded. The approved 320px folded-Z derivative was verified by SHA-256 and is copied into both static outputs. This is not a production trust oracle or a newly deployed website.

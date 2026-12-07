@@ -7,6 +7,7 @@ await mkdir(target, { recursive: true });
 await Promise.all([
   cp("explorer/index.html", resolve(target, "index.html")),
   cp("explorer/style.css", resolve(target, "style.css")),
+  cp("assets/brand/zyronix.webp", resolve(target, "zyronix.webp")),
   cp("docs/deployments/testnet.json", resolve(target, "testnet.json")),
   build({
     entryPoints: ["explorer/app.ts"], bundle: true, minify: true, target: "es2022",
