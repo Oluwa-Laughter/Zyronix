@@ -79,3 +79,7 @@ Implemented separate sixteen-row Groth16 threshold relation, domain-separated tw
 ## Cross-language proof artifact preflight
 
 Added TypeScript and Python structural validators with four explicitly selected relation schemas, canonical field/coordinate bounds, strict metric semantics and shared test cases. Standalone TypeScript compilation and five Node tests and five Python tests passed in the chat execution container. Additional tests against existing public BN254 vectors are included for integrated CI. These functions report encoding_only and do not verify pairing, subgroup, provenance or authorization. BLS entries describe experimental formats only. See [public artifacts](public-artifacts.md).
+
+## Developer workspace expansion
+
+PR #11 merged the CI-validated experimental BLS12-381 supplied-key reference verifier. Added dashboard, local wallet account, public artifact inspector, read-only history and privacy routes to the existing browser workspace. The optional loopback same-origin index API serves generated site assets without exposing the database. Automated source and API tests are included; integrated build and browser behavior require verification. No server login, new on-chain certification, public redeployment or production claims.

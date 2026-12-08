@@ -30,3 +30,7 @@ The API opens SQLite in read-only mode and binds to loopback only. It does not e
 ## Observed Testnet fixture
 
 `fixtures/testnet-observation.json` preserves a public `Certified` event retrieved from the reference deployment and a read-only storage observation. It is historical evidence, not a current status oracle. The regression suite replays the actual RPC event shape without network access. On 2026-12-07 the indexer successfully resumed through ledger 6113852; all seven receipt-derived storage keys were live at ledger 6126689. The independent CLI policy read returned true for the recorded subject. Live revocation and archived-state recovery are not claimed.
+
+## Serve the local developer workspace
+
+After `npm run site:build`, run `python3 services/indexer/api.py --db /path/to/events.db --site dist/site --port 3001` from repository root. The optional site directory is served on loopback with the existing read-only API. No authentication or public hosting is provided. The browser history view reports gaps and never performs authorization from indexed data.

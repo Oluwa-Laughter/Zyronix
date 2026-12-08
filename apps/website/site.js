@@ -8,8 +8,10 @@ import {
   makeProofWorker, policyVersion, prepareCertification, readBinding, readBundle, recordType, subjectAddress,
 } from "./studio-client.js";
 
+import { inspectFiles, dashboardSnapshot, inspectHistory } from "./workspace.js";
+
 const el = (id) => document.getElementById(id);
-const views = ["overview", "studio", "verify", "registry"];
+const views = ["overview", "studio", "verify", "registry", "dashboard", "artifacts", "history", "account", "privacy"];
 const verifyForm = el("verify-form");
 const registryForm = el("registry-form");
 const generateForm = el("studio-generate");
@@ -486,4 +488,117 @@ receiptLoad.then((receipt) => {
     if (!contract.value) contract.value = receipt.contract;
   }
   if (!field(generateForm, "profile").value) field(generateForm, "profile").value = receipt.profile;
+});
+
+
+// Read-only dashboard: distinguish recorded receipt from a live RPC read.
+receiptLoad.then(receipt => {
+  if (receipt) renderFacts("dashboard-recorded", [["Network", receipt.network], ["Contract", receipt.contract],
+    ["Recorded issuance ledger", receipt.stored.issued_at], ["Certificate ID", receipt.certificate], ["Scope", "Historical synthetic demonstration"]]);
+});
+el("dashboard-refresh").addEventListener("click", async () => {
+  const button = el("dashboard-refresh");
+  button.disabled = true;
+  clearFacts("dashboard-live");
+  status("dashboard-status", "Reading live Testnet state…");
+  try {
+    const receipt = await getReceipt();
+    const client = new ZyronixClient(receipt.contract, receipt.source);
+    await assertCompatibleVerifier(client, receipt.wasm_sha256);
+    const certificate = await client.certificate(receipt.certificate);
+    const active = certificate ? await client.profileActive(certificate.profile) : null;
+    const current = dashboardSnapshot(await client.server.getLatestLedger(), certificate, active);
+    renderFacts("dashboard-live", [["Latest ledger", current.ledger.toLocaleString()], ["Pinned reference WASM", "Matches"],
+      ["Certificate", current.certificate], ["Issued at", current.issuedAt ?? "Unavailable"], ["Scope", "Live state only; no policy evaluated"]]);
+    status("dashboard-status", "Reference contract read completed. Verify a specific policy separately.");
+  } catch (error) { status("dashboard-status", displayError(error), "bad"); }
+  finally { button.disabled = false; }
+});
+
+const artifactForm = el("artifact-form");
+let artifactRequest = 0;
+artifactForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const request = ++artifactRequest;
+  clearFacts("artifact-facts");
+  status("artifact-status", "Inspecting public files locally…");
+  try {
+    const relation = input(artifactForm, "relation");
+    const key = await takeFile(artifactForm, "key", DOCUMENT_LIMIT);
+    const evaluation = await takeFile(artifactForm, "evaluation", DOCUMENT_LIMIT);
+    const result = inspectFiles(JSON.parse(await key.text()), JSON.parse(await evaluation.text()), relation);
+    if (request !== artifactRequest) return;
+    renderFacts("artifact-facts", [["Curve", result.curve], ["Relation", result.relation], ["Benchmark rows", result.benchmarkRows],
+      ["Metric semantics", result.metric], ["Public input count", result.publicInputs.length], ["Scope", result.scope],
+      ...result.publicInputs.map((value, i) => ["Public input " + (i + 1), value])]);
+    status("artifact-status", "Encoding checks passed. Proof validity and authorization have NOT been established.");
+  } catch (error) { if (request === artifactRequest) status("artifact-status", displayError(error), "bad"); }
+});
+
+let historyCursor = null;
+async function loadHistory(next = false) {
+  const refresh = el("history-refresh"), more = el("history-next");
+  refresh.disabled = more.disabled = true;
+  if (!next) historyCursor = null;
+  clearFacts("history-facts");
+  el("history-events").replaceChildren();
+  status("history-status", "Reading local index…");
+  try {
+    const url = new URL("./v1/events", location.href);
+    url.search = new URLSearchParams({ limit: "20", ...(historyCursor ? { after: historyCursor } : {}) });
+    const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("Local history API unavailable. Start the workspace server with an initialized index.");
+    const data = inspectHistory(await response.json());
+    const s = data.status;
+    historyCursor = data.next_cursor;
+    renderFacts("history-facts", [["Contract", s.contract], ["Network", s.network], ["Indexed through", s.indexed_through ?? "Not indexed"],
+      ["Event count", s.event_count], ["Coverage gap", s.gap ?? "None reported"], ["Scope", "Non-authoritative history"]]);
+    for (const event of data.events) {
+      const item = document.createElement("li");
+      item.textContent = event.kind + " · " + event.certificate + " · " + event.id;
+      el("history-events").append(item);
+    }
+    status("history-status", s.gap ? "Index has a coverage gap; history may be incomplete." : data.events.length ? "Indexed page loaded. Verify current state on Stellar." : "No events in this page.");
+    more.disabled = !historyCursor;
+  } catch (error) { historyCursor = null; status("history-status", displayError(error), "bad"); }
+  finally { refresh.disabled = false; }
+}
+el("history-refresh").addEventListener("click", () => void loadHistory());
+el("history-next").addEventListener("click", () => void loadHistory(true));
+
+let accountRequest = 0;
+function clearAccount() {
+  accountRequest++;
+  clearFacts("account-facts");
+  status("account-status", "No local account selected. Wallet permissions are managed in Freighter.");
+  el("account-connect").disabled = false;
+}
+el("account-connect").addEventListener("click", async () => {
+  const request = ++accountRequest;
+  el("account-connect").disabled = true;
+  clearFacts("account-facts");
+  status("account-status", "Requesting wallet access…");
+  try {
+    const address = subjectAddress(await wallet(), true);
+    if (request !== accountRequest) return;
+    renderFacts("account-facts", [["Selected address", address], ["Network", "Stellar Testnet"], ["Scope", "Local wallet access only"]]);
+    status("account-status", "Account selected. No transaction signed.");
+  } catch (error) { if (request === accountRequest) status("account-status", displayError(error), "bad"); }
+  finally { if (request === accountRequest) el("account-connect").disabled = false; }
+});
+el("account-clear").addEventListener("click", clearAccount);
+el("privacy-clear").addEventListener("click", () => {
+  if (studioBusy) { status("privacy-status", "A proof or wallet operation is in progress. Clear after it finishes.", "bad"); return; }
+  clearProof();
+  generateForm.reset();
+  importForm.reset();
+  clearFacts("proof-facts");
+  clearFacts("transaction-facts");
+  status("proof-status", "Local proof output cleared.");
+  artifactRequest++;
+  artifactForm.reset();
+  clearFacts("artifact-facts");
+  status("artifact-status", "Local artifact summary cleared.");
+  clearAccount();
+  status("privacy-status", "Local session controls cleared. Downloaded files and wallet permissions remain.");
 });

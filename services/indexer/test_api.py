@@ -69,6 +69,31 @@ class APITests(unittest.TestCase):
                 self.assertEqual(self.request("/v1/events?" + query)[0], 400)
         self.assertEqual(self.request("/missing")[0], 404)
 
+    def test_same_origin_workspace(self):
+        site = Path(self.tmp.name) / "site"
+        site.mkdir()
+        (site / "index.html").write_text("<h1>Workspace</h1>")
+        (site / "asset.js").write_text("export {};")
+        (site / "escape").symlink_to(self.path)
+        with server_for(self.path, port=0, site=site) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                with urllib.request.urlopen(base + "/", timeout=2) as response:
+                    self.assertEqual(response.read(), b"<h1>Workspace</h1>")
+                with urllib.request.urlopen(base + "/v1/status", timeout=2) as response:
+                    self.assertFalse(json.load(response)["authoritative"])
+                for path in ("/%2e%2e/events.db", "/escape", "/.git/config", "/missing"):
+                    with self.subTest(path=path), self.assertRaises(urllib.error.HTTPError) as error:
+                        urllib.request.urlopen(base + path, timeout=2)
+                    self.assertEqual(error.exception.code, 404)
+            finally:
+                server.shutdown()
+                thread.join()
+        with self.assertRaises(ValueError):
+            server_for(self.path, host="0.0.0.0", port=0, site=site)
+
     def test_database_readonly(self):
         db = connect_readonly(self.path)
         try:

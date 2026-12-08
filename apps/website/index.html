@@ -19,6 +19,7 @@
     <nav aria-label="Workspace">
       <a href="#overview" aria-current="page">Overview</a><a href="#studio">Proof Studio</a>
       <a href="#verify">Verify</a><a href="#registry">Registry</a>
+      <a href="#dashboard">Dashboard</a><a href="#artifacts">Artifacts</a><a href="#history">History</a><a href="#account">Account</a><a href="#privacy">Privacy</a>
     </nav>
     <span class="network"><span aria-hidden="true"></span> Stellar Testnet</span>
   </header>
@@ -138,6 +139,39 @@
           <dl class="facts" id="registry-facts" hidden></dl>
         </div>
       </div>
+    </section>
+    <section id="dashboard" class="view" aria-labelledby="dashboard-title" hidden>
+      <div class="pagehead"><h1 id="dashboard-title">Protocol dashboard</h1><p>Inspect the recorded deployment and current Stellar Testnet status. No estimates of users, proofs or TVL.</p></div>
+      <div class="studio-grid">
+        <div class="panel form-stack"><h2>Reference deployment</h2><p>Recorded deployment information, not a live claim.</p><dl class="facts" id="dashboard-recorded" hidden></dl><button class="button primary" id="dashboard-refresh" type="button">Read live Testnet state</button></div>
+        <div class="panel output"><h2>Live network status</h2><p id="dashboard-status" class="status" role="status" aria-live="polite">Not checked in this session.</p><dl id="dashboard-live" class="facts" hidden></dl><a href="#verify">Evaluate a certificate against a policy</a></div>
+      </div>
+      <div class="workflow"><a href="#studio"><h2>Evaluate privately</h2><p>Generate a reference proof on your device.</p><span>Proof Studio</span></a><a href="#artifacts"><h2>Inspect proof packages</h2><p>Check supported encoding and relation semantics.</p><span>Artifact inspector</span></a><a href="#history"><h2>Discover history</h2><p>Inspect indexed events and coverage.</p><span>History</span></a></div>
+    </section>
+    <section id="artifacts" class="view" aria-labelledby="artifacts-title" hidden>
+      <div class="pagehead"><h1 id="artifacts-title">Proof artifact inspector</h1><p>Inspect public key and evaluation JSON locally. Structural checks are not cryptographic verification or authorization.</p></div>
+      <div class="studio-grid">
+        <form id="artifact-form" class="panel form-stack">
+          <label>Expected relation<select name="relation" required><option value="bn254-reference-exact-v1">BN254 reference (demonstration)</option><option value="atlas16-threshold-v1">BN254 Atlas16 (demonstration)</option><option value="bls-reference-exact-v1">BLS12-381 reference (experimental)</option><option value="atlas16-bls12-381-threshold-v1">BLS12-381 Atlas16 (experimental)</option></select></label>
+          <label>Public verification key JSON<input name="key" type="file" accept=".json,application/json" required></label>
+          <label>Public evaluation JSON<input name="evaluation" type="file" accept=".json,application/json" required></label>
+          <button class="button primary" type="submit">Inspect locally</button>
+          <p>Use the relation obtained from your trusted configuration, not from a stranger's proof. Never select a witness or private key.</p>
+        </form>
+        <div class="panel output"><h2>Encoding inspection</h2><p id="artifact-status" class="status" role="status" aria-live="polite">No files inspected.</p><dl class="facts" id="artifact-facts" hidden></dl><p>Independent pairing verification and reviewed key admission are separate checks. No artifact is submitted to Stellar by this page.</p></div>
+      </div>
+    </section>
+    <section id="history" class="view" aria-labelledby="history-title" hidden>
+      <div class="pagehead"><h1 id="history-title">Indexed history</h1><p>Read event coverage and recent indexed records from a local same-origin history service. History is never an authorization oracle.</p></div>
+      <div class="studio-grid"><div class="panel form-stack"><h2>Index coverage</h2><button id="history-refresh" class="button primary" type="button">Load indexed history</button><p id="history-status" class="status" role="status" aria-live="polite">Connect the local workspace server to an initialized database.</p><dl id="history-facts" class="facts" hidden></dl></div><div class="panel output"><h2>Indexed events</h2><p>Oldest-first page of up to 20 events. Select next page to continue.</p><ol id="history-events" class="event-list"></ol><button id="history-next" class="button" type="button" disabled>Next page</button></div></div>
+    </section>
+    <section id="account" class="view" aria-labelledby="account-title" hidden>
+      <div class="pagehead"><h1 id="account-title">Wallet account</h1><p>Use Freighter on Stellar Testnet. This is local wallet access, not a server login or proof of authorization.</p></div>
+      <div class="studio-grid"><div class="panel form-stack"><h2>Connect account</h2><button id="account-connect" class="button primary" type="button">Connect Testnet wallet</button><button id="account-clear" class="button" type="button">Clear local account</button><p id="account-status" class="status" role="status" aria-live="polite">No local account selected.</p><dl class="facts" id="account-facts" hidden></dl></div><div class="panel output form-stack"><h2>Account actions</h2><p>Each certification independently checks network and obtains wallet approval. Connection alone cannot approve a transaction.</p><a href="#studio">Open Proof Studio</a><a href="#privacy">Privacy controls</a></div></div>
+    </section>
+    <section id="privacy" class="view" aria-labelledby="privacy-title" hidden>
+      <div class="pagehead"><h1 id="privacy-title">Privacy controls</h1><p>Understand exactly what stays on your device and what a Stellar transaction discloses.</p></div>
+      <div class="studio-grid"><div class="panel form-stack"><h2>Local processing</h2><p>Witnesses and proving keys are used by the browser worker. The artifact inspector reads public JSON locally. No upload endpoint is provided. Use synthetic data with the BN254 demonstration.</p><h2>Public information</h2><p>Certification exposes subject, commitments, proof statement, issuance and transaction metadata. The exact reference score is public; experimental threshold proofs disclose a lower bound.</p></div><div class="panel form-stack"><h2>Clear workspace session</h2><p>Remove selected file controls, in-memory proof output, unsigned transaction review, local account display and artifact summary. This does not erase browser memory securely, revoke wallet permissions, delete downloaded files or alter blockchain history.</p><button class="button primary" id="privacy-clear" type="button">Clear local workspace</button><p id="privacy-status" class="status" role="status" aria-live="polite"></p><a href="https://github.com/Zyronix-protocol/Zyronix/blob/main/docs/privacy.md">Read the protocol privacy model</a></div></div>
     </section>
   </main>
   <footer class="shell footer">
