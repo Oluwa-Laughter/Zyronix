@@ -1,7 +1,7 @@
 #![no_std]
 //! Experimental supplied-key verifier. This does not authorize or issue certificates.
 use soroban_sdk::{
-    contract, contractimpl, contracttype, vec, Bytes, BytesN, Env, Vec, U256,
+    contract, contractimpl, contracttype, vec, Address, Bytes, BytesN, Env, Vec, U256,
     crypto::bls12_381::{G1Affine, G2Affine, Fr},
 };
 
@@ -39,11 +39,28 @@ fn canonical<const N: usize>(p: &BytesN<N>) -> bool {
         && bytes.iter().any(|&x| x != 0)
 }
 
+mod registry;
+pub use registry::{Admission, Certificate, Policy, RegistryError, Relation};
+
 #[contract]
 pub struct BlsVerifier;
 
 #[contractimpl]
 impl BlsVerifier {
+    pub fn __constructor(env: Env, admin: Address) { registry::initialize(&env, admin); }
+    /// Experimental admitted-key profiles. No production or trusted-setup claim.
+    pub fn admit(env: Env, profile: Admission) -> Result<BytesN<32>, RegistryError> { registry::admit(&env, profile) }
+    pub fn profile(env: Env, id: BytesN<32>) -> Option<Admission> { registry::profile(&env, &id) }
+    pub fn profile_active(env: Env, id: BytesN<32>) -> bool { registry::active(&env, &id) }
+    pub fn disable(env: Env, id: BytesN<32>) -> Result<(), RegistryError> { registry::disable(&env, id) }
+    pub fn context(env: Env, profile: BytesN<32>, subject: Address, nonce: BytesN<32>) -> U256 { registry::context(&env, profile, subject, nonce) }
+    pub fn certify(env: Env, profile: BytesN<32>, subject: Address, metric: u32, evidence: U256, nonce: BytesN<32>, proof: Proof) -> Result<BytesN<32>, RegistryError> { registry::certify(&env, profile, subject, metric, evidence, nonce, proof) }
+    pub fn certificate(env: Env, id: BytesN<32>) -> Option<Certificate> { registry::certificate(&env, &id) }
+    pub fn revoke(env: Env, id: BytesN<32>) -> Result<(), RegistryError> { registry::revoke(&env, id) }
+    pub fn publish_policy(env: Env, policy: Policy) -> Result<BytesN<32>, RegistryError> { registry::publish_policy(&env, policy) }
+    pub fn policy(env: Env, id: BytesN<32>) -> Option<Policy> { registry::policy(&env, &id) }
+    pub fn satisfies(env: Env, policy: BytesN<32>, cert: BytesN<32>, subject: Address) -> bool { registry::satisfies(&env, policy, cert, subject) }
+
     /// Public inputs: model commitment, benchmark commitment, context, exact count, evidence.
     /// Caller supplies key: acceptance is mathematical only, never authority.
     pub fn verify_ref(env: Env, key: Key, proof: Proof, inputs: Vec<U256>) -> bool {

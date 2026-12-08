@@ -1,5 +1,5 @@
 mod support;
-use soroban_sdk::{testutils::{Ledger, EnvTestConfig}, Bytes, BytesN, Env, Vec, U256};
+use soroban_sdk::{testutils::{Ledger, EnvTestConfig, Address as _}, Address, Bytes, BytesN, Env, Vec, U256};
 use zyronix_bls_experiment::{BlsVerifier,BlsVerifierClient,Key,Proof};
 
 fn bytes<const N: usize>(env: &Env, hexstr: &str) -> BytesN<N> {
@@ -31,7 +31,8 @@ fn test_env() -> Env {
 fn genuine_proof_native_host() {
     let env=test_env();
     env.cost_estimate().budget().reset_unlimited();
-    let id=env.register(BlsVerifier,());
+    env.mock_all_auths();
+    let id=env.register(BlsVerifier,(&Address::generate(&env),));
     let client=BlsVerifierClient::new(&env,&id);
     let vector=support::generate(&support::sample(),ark_bls12_381::Fr::from(1u64));
     let (key,proof,inputs)=artifacts(&env,&vector);
@@ -70,7 +71,7 @@ fn release_wasm() {
     let wasm=std::fs::read(std::env::var("ZYRONIX_BLS_WASM").unwrap()).unwrap();
     let vector:support::Vector=serde_json::from_str(&std::fs::read_to_string(std::env::var("ZYRONIX_BLS_VECTOR").unwrap()).unwrap()).unwrap();
     env.cost_estimate().budget().reset_unlimited();
-    let id=env.register(wasm.as_slice(),());
+    let id=env.register(wasm.as_slice(),(&Address::generate(&env),));
     let client=BlsVerifierClient::new(&env,&id);
     let (key,proof,inputs)=artifacts(&env,&vector);
     env.cost_estimate().budget().reset_default();
