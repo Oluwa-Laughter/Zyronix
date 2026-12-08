@@ -1,0 +1,36 @@
+# BLS12-381 replacement-curve experiment
+
+A separately versioned supplied-key Groth16 verification experiment, using CAP-0059 native Soroban BLS12-381 functions. This package is isolated from the original workspace and does not modify the reference contract or its Mainnet restrictions. The experiment itself also denies Mainnet verification.
+
+**Not a certificate issuer or trusted profile registry.** The caller supplies the verification key. An accepted proof establishes the pairing equation for the supplied key and inputs only, not key provenance, model quality, subject authorization or replay resistance. Context scalar 1 is synthetic. No live deployment or trusted ceremony is claimed.
+
+## Relation
+
+The bounded reference classifier uses two unsigned 8-bit weights, two unsigned features per row, bias and threshold. Four ordered private rows, Boolean labels, and independent nonzero salts are private. The public statement is (model commitment, benchmark commitment, context, exact correct count 0..4, evidence). The circuit enforces distinct nonzero salts, bounded comparison and the exact public correct count. The model and benchmark packing are little-endian byte concatenations of fixed length, injective in the new scalar field.
+
+Poseidon parameters are generated for the BLS12-381 scalar modulus using Arkworks' parameter generator (width 3, rate 2, capacity 1, alpha 5, 8 full and 57 partial rounds, skip 0); domain tags 101/102/103 distinguish the experimental commitments. Independent parameter/security review remains required. No BN254 commitment, proof or key is reused.
+
+CAP-0059 uncompressed coordinates: G1 x||y (96 bytes), G2 x.c1||x.c0||y.c1||y.c0 (192 bytes). Reject identity, noncanonical limbs and malformed flags; explicitly check both subgroups before MSM and the four-pair equation. Host errors must be treated as denial. Public scalars are 32-byte big-endian canonical Fr values. The key has six IC points. Proof point encoding is 384 bytes.
+
+## Reproduce
+
+From this directory, with repository Rust pin and Python 3.12 (or compatible):
+
+    mkdir -p fixtures
+    cargo run --locked --example vector > fixtures/vector.json
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+    .venv/bin/python -m unittest -v test_verify
+    cargo test --locked --profile dev --test interop
+    cargo build --locked --release --target wasm32v1-none --lib
+    ZYRONIX_BLS_WASM="$PWD/target/wasm32v1-none/release/zyronix_bls_experiment.wasm" ZYRONIX_BLS_VECTOR="$PWD/fixtures/vector.json" cargo test --locked --profile dev --test interop release_wasm -- --ignored --nocapture
+
+Fresh randomness generates a public key/proof package; no private witness, salts or setup secrets are exported. The generator locally verifies the genuine proof and rejects changes to every public input. Python verifies the public package independently and tests rejection. The native test and release WASM test exercise actual host functions and resource measurements.
+
+## Local observations, December 8, 2026
+
+On LAUGHTER with Rust 1.97.1 and SDK 25.3.2: native library check and release WASM build succeeded (10,714 bytes). Fresh Arkworks proof accepted; all five altered-input checks rejected. Independent py_ecc 8.0.0 suite passed 7/7. Measured setup-mode shape: 1,639 constraints, six instance variables including constant one, 1,633 witness variables. Remote access stopped returning final results during host test linking. The branch reconstructs the local implementation from its original source inputs and includes fresh-vector generation in CI rather than claiming the inaccessible local vector is published. Exact branch build and host resource results must be confirmed by CI.
+
+## Next steps
+
+Pin reviewed circuit and key identity in a new profile, derive a network/verifier/subject/profile/nonce context, enforce owners' authorization and certificate semantics, add resource regression budgets based on measurement, establish trusted setup, and review commitment parameters. See issues #7–#10. This is experimental and unaudited; no production use.

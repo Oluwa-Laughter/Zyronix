@@ -1,0 +1,6 @@
+/target/
+/wasm-target/
+/.venv/
+/fixtures/vector.json
+/test_snapshots/
+__pycache__/
