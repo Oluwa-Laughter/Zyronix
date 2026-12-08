@@ -34,19 +34,21 @@ def g2(s):
         raise ValueError("invalid G2")
     return p
 
-def verify(v):
+def verify(v, expected="bls-reference-exact-v1"):
     exact(v,("curve","relation","key","evaluation"))
-    if v["curve"]!="bls12-381" or v["relation"]!="bls-reference-exact-v1":
+    relations = {"bls-reference-exact-v1": ("score", 0, 4), "atlas16-bls12-381-threshold-v1": ("minimum_correct", 1, 16)}
+    if expected not in relations or v["curve"]!="bls12-381" or v["relation"]!=expected:
         raise ValueError("wrong curve or relation")
+    metric, lower, upper = relations[expected]
     k,e=v["key"],v["evaluation"]
     exact(k,("alpha","beta","gamma","delta","ic"))
-    exact(e,("model_commitment","benchmark_commitment","context","score","evidence","proof"))
-    if type(e["score"]) is not int or not 0<=e["score"]<=4:
+    exact(e,("model_commitment","benchmark_commitment","context",metric,"evidence","proof"))
+    if type(e[metric]) is not int or not lower<=e[metric]<=upper:
         raise ValueError("invalid score")
     if not isinstance(k["ic"],list) or len(k["ic"])!=6:
         raise ValueError("wrong IC shape")
     scalar=lambda s: limbs(s,1,32,curve_order)[0]
-    inputs=[scalar(e[x]) for x in ("model_commitment","benchmark_commitment","context")]+[e["score"],scalar(e["evidence"])]
+    inputs=[scalar(e[x]) for x in ("model_commitment","benchmark_commitment","context")]+[e[metric],scalar(e["evidence"])]
     p=e["proof"]
     exact(p,("a","b","c"))
     ic=[g1(x) for x in k["ic"]]
@@ -73,7 +75,7 @@ def load(path):
 
 if __name__=="__main__":
     try:
-        result=verify(load(Path(sys.argv[1])))
+        result=verify(load(Path(sys.argv[1])), sys.argv[2] if len(sys.argv)==3 else "bls-reference-exact-v1")
     except (ValueError,TypeError,KeyError,OSError,IndexError):
         print('{"valid":false,"error":"malformed","scope":"supplied_key_only"}')
         sys.exit(2)

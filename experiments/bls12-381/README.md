@@ -34,3 +34,15 @@ On LAUGHTER with Rust 1.97.1 and SDK 25.3.2: native library check and release WA
 ## Next steps
 
 Pin reviewed circuit and key identity in a new profile, derive a network/verifier/subject/profile/nonce context, enforce owners' authorization and certificate semantics, add resource regression budgets based on measurement, establish trusted setup, and review commitment parameters. See issues #7–#10. This is experimental and unaudited; no production use.
+
+## Shared Atlas16 verification
+
+The original Atlas16 experimental branch is consolidated here: the `prover` member retains the BLS threshold CLI, and the same native verifier exposes separate `verify_ref` (exact score 0–4) and `verify_atlas` (minimum 1–16) entrypoints over the shared pairing implementation. Both are supplied-key math checks, not trusted profiles. A caller can supply a key for a different relation with compatible public inputs: the entrypoint itself does not authenticate relation identity. Only a future admitted-key registry can establish it. Both entrypoints deny Mainnet. The independent Python verifier requires an explicitly selected relation. The BLS threshold branch previously measured 2,130 constraints and 384 proof bytes; integrated resource tests must be rerun for the shared artifact.
+
+    cargo test --locked -p zyronix-bls-prover
+    cargo build --locked -p zyronix-bls-prover
+    python3 -m pip install -r requirements.txt
+    bash atlas-smoke.sh target/debug/zyronix-bls-prover
+    cargo test --locked --test atlas_interop
+
+No BLS certificate issuance or deployment is claimed. Issue #7 remains open for profile governance, subject/context binding and replay protection; #8 remains open for further private metrics.

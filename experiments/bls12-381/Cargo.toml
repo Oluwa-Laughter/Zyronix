@@ -6,6 +6,8 @@ license = "Apache-2.0"
 publish = false
 
 [workspace]
+members = ["prover"]
+resolver = "2"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -14,6 +16,7 @@ crate-type = ["cdylib", "rlib"]
 soroban-sdk = "=25.3.2"
 
 [dev-dependencies]
+zyronix-bls-prover = { path = "prover" }
 soroban-sdk = { version = "=25.3.2", features = ["testutils"] }
 ark-bls12-381 = "=0.5.0"
 ark-crypto-primitives = { version = "=0.5.0", features = ["sponge", "r1cs"] }

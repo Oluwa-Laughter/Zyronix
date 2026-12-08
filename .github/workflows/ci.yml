@@ -101,6 +101,10 @@ jobs:
       - run: mkdir -p fixtures && cargo run --locked --example vector > fixtures/vector.json
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest -v test_verify
+      - run: cargo test --locked -p zyronix-bls-prover
+      - run: cargo build --locked -p zyronix-bls-prover
+      - run: bash atlas-smoke.sh target/debug/zyronix-bls-prover
+      - run: cargo test --locked --test atlas_interop
       - run: cargo test --locked --profile dev --test interop
       - run: cargo build --locked --release --target wasm32v1-none --lib
       - run: ZYRONIX_BLS_WASM="$PWD/target/wasm32v1-none/release/zyronix_bls_experiment.wasm" ZYRONIX_BLS_VECTOR="$PWD/fixtures/vector.json" cargo test --locked --profile dev --test interop release_wasm -- --ignored --nocapture

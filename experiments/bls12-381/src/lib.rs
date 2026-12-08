@@ -47,13 +47,24 @@ impl BlsVerifier {
     /// Public inputs: model commitment, benchmark commitment, context, exact count, evidence.
     /// Caller supplies key: acceptance is mathematical only, never authority.
     pub fn verify_ref(env: Env, key: Key, proof: Proof, inputs: Vec<U256>) -> bool {
+        Self::check(env, key, proof, inputs, 0, 4)
+    }
+
+    /// Atlas16: public lower bound, not an exact score. Supplied key only.
+    pub fn verify_atlas(env: Env, key: Key, proof: Proof, inputs: Vec<U256>) -> bool {
+        Self::check(env, key, proof, inputs, 1, 16)
+    }
+}
+
+impl BlsVerifier {
+    fn check(env: Env, key: Key, proof: Proof, inputs: Vec<U256>, minimum: u32, maximum: u32) -> bool {
         let public = Bytes::from_slice(&env, b"Public Global Stellar Network ; September 2015");
         if env.ledger().network_id() == env.crypto().sha256(&public).to_bytes() {
             return false;
         }
         if key.ic.len() != 6 || inputs.len() != 5 { return false; }
         let r = modulus(&env);
-        if inputs.iter().any(|x| x >= r) || inputs.get_unchecked(3) > U256::from_u32(&env,4) {
+        if inputs.iter().any(|x| x >= r) || inputs.get_unchecked(3) < U256::from_u32(&env,minimum) || inputs.get_unchecked(3) > U256::from_u32(&env,maximum) {
             return false;
         }
         let bls = env.crypto().bls12_381();
