@@ -13,7 +13,7 @@
 
 ## What is Zyronix?
 
-Zyronix enables a developer to prove a precisely defined machine-learning evaluation without publicly revealing the model parameters or benchmark rows. A native Soroban verifier checks the Groth16 proof over BN254 and issues an address-bound certificate. Other Stellar smart contracts can enforce a policy against that certificate at the point of authorization.
+Zyronix enables a developer to prove a precisely defined machine-learning evaluation without publicly revealing the model parameters or benchmark rows. Native Soroban verifiers check Groth16 proofs and issue address-bound certificates. The original BN254 reference is restricted to demonstrations; the isolated Core V2 BLS12-381 implementation has completed a real synthetic Testnet certification and downstream policy exercise. Other Stellar smart contracts can enforce a policy against that certificate at the point of authorization. The long-term product adds agent identity, model-bound capability passports, scoped delegation and separately proven inference; these are development targets, not completed features.
 
 This is infrastructure, not a token, wallet, payment application, AI chatbot, or general-purpose model host. The software includes a local ML toolkit, an actual proving engine, an independently implemented verifier, on-chain registries and certification, cross-contract policy interfaces, developer SDKs, operational tooling, a history API and a browser verification workspace.
 
@@ -55,7 +55,8 @@ The model and benchmark owners register salted commitments. The administrator an
 | History indexer/API | Python + SQLite | Checkpointed Certified/Revoked ingestion; read-only API |
 | Storage maintenance | Python and TypeScript | TTL inspection, unsigned planning and fee-capped renewal/restore |
 | Website and explorer | HTML/CSS/TypeScript | Local static builds, reference Testnet inspection |
-| Atlas16 threshold circuit | Rust / Python | Experimental 16-row private-score proof; not yet certified on-chain |
+| Atlas16 threshold circuit | Rust / Python / Soroban | BLS12-381 threshold proof and admitted-key certification demonstrated on Testnet; challenge lifecycle merged, live challenge deployment outstanding |
+| Core V2 capability consumer | Soroban | Pinned issuer/policy, authorized state-changing action and revocation demonstrated on Testnet |
 | Larger neural models, agent passports | Planned | Require new reviewed relations and integration evidence |
 
 The independent verifier checks a supplied key and evaluation; it cannot decide whether the key is trustworthy. Local diagnostic metrics are not proof claims. The indexer is not a source of authorization.
@@ -158,6 +159,7 @@ Use the repository's pinned toolchain and lockfiles; the independent verifier's 
 | --- | --- |
 | [contracts/zyronix](contracts/zyronix) | Native Soroban protocol and verifier |
 | [crates/prover](crates/prover) | R1CS circuit, proof generation, setup and descriptor |
+| [experiments/bls12-381](experiments/bls12-381) | Isolated Core V2 native BLS verification, Atlas16, challenges, prover and downstream gate |
 | [crates/sdk](crates/sdk) | Typed Soroban client and example policy gate |
 | [tools/ml](tools/ml) | Private ML training/preparation and diagnostic metrics |
 | [tools/verify](tools/verify) | Separate pairing verifier and public proof vector |
@@ -178,9 +180,36 @@ Private witnesses, model weights, benchmark rows and salts stay with the prover.
 
 Read [privacy boundaries](docs/privacy.md), [protocol reference](docs/protocol-reference.md) and [security policy](SECURITY.md) before integrating.
 
-## Open-source contribution
+## Contributing to Zyronix
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md), choose an actionable [issue](https://github.com/Zyronix-protocol/Zyronix/issues), and submit tested changes. The project welcomes cryptography, Stellar, ML, developer tooling, UI, security, testing and documentation contributors. Use [ROADMAP.md](ROADMAP.md) for acceptance criteria and [development status](docs/DEVELOPMENT_STATUS.md) for actual progress.
+Zyronix is an Apache-2.0 open-source project building **the trust infrastructure for autonomous intelligence** on Stellar. We welcome substantive contributions from cryptographers, Soroban engineers, AI/ML researchers, frontend/backend developers, SDK maintainers, security researchers, QA engineers, operators and technical writers. You do not need an existing wallet or XLM to run the local proof quickstart.
+
+Start with the [full contribution guidelines](CONTRIBUTING.md), [product specification](PRODUCT.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [security policy](SECURITY.md) and [development status](docs/DEVELOPMENT_STATUS.md). The [open issue backlog](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen) contains scoped work with implementation context and acceptance criteria.
+
+### Find your contribution track
+
+| Track | Active work |
+| --- | --- |
+| Stellar / Soroban | [Core V2 certification #7](https://github.com/Zyronix-protocol/Zyronix/issues/7), [live challenge and archival #19](https://github.com/Zyronix-protocol/Zyronix/issues/19) |
+| Cryptography / zkML | [Private metrics #8](https://github.com/Zyronix-protocol/Zyronix/issues/8), [key provenance #20](https://github.com/Zyronix-protocol/Zyronix/issues/20) |
+| SDK / CLI | [Public wire vectors #10](https://github.com/Zyronix-protocol/Zyronix/issues/10), [BLS SDK #18](https://github.com/Zyronix-protocol/Zyronix/issues/18) |
+| Backend / security | [Event indexer and API #21](https://github.com/Zyronix-protocol/Zyronix/issues/21), [wallet authentication #23](https://github.com/Zyronix-protocol/Zyronix/issues/23) |
+| Frontend / UX | [BLS workspace #22](https://github.com/Zyronix-protocol/Zyronix/issues/22), [browser and accessibility tests #27](https://github.com/Zyronix-protocol/Zyronix/issues/27) |
+| Autonomous agents | [Capability passports #24](https://github.com/Zyronix-protocol/Zyronix/issues/24), [scoped delegation #25](https://github.com/Zyronix-protocol/Zyronix/issues/25) |
+| AI / inference | [Bounded inference #26](https://github.com/Zyronix-protocol/Zyronix/issues/26) |
+| Release / documentation | [Reproducibility #28](https://github.com/Zyronix-protocol/Zyronix/issues/28), [integration tutorials #29](https://github.com/Zyronix-protocol/Zyronix/issues/29) |
+
+### How to contribute
+
+1. Read the issue, inspect related PRs and comment with your proposed approach, dependencies and expected tests. Coordinate overlapping or protocol-breaking work before coding.
+2. Fork the repository, synchronize with `main`, and create a focused feature branch in your fork. Use the pinned toolchain and local synthetic fixtures.
+3. Implement a working, reviewable change with positive, negative and boundary tests. Update affected documentation and SDK interfaces.
+4. Run the relevant test matrix in this README and the [contribution guidelines](CONTRIBUTING.md). Include actual command results and known limitations.
+5. Open a PR targeting `main`, link the issue, explain the design and security implications, and respond to review. Use `Refs #N` for partial progress; use `Closes #N` only when every acceptance criterion is met.
+
+Labels help contributors find work: [enhancement](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen%20label%3Aenhancement), [help wanted](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22), [documentation](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen%20label%3Adocumentation), [accessibility](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen%20label%3Aaccessibility), and [bug](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen%20label%3Abug). A `help wanted` label does not imply beginner difficulty. No issue is automatically assigned by commenting; coordinate with maintainers.
+
+**Security:** never commit private witnesses, setup secrets or wallet keys. Report suspected vulnerabilities privately using [SECURITY.md](SECURITY.md). Passing CI is not an independent audit; cryptographic and authorization changes require specialist review. Follow [GOVERNANCE.md](GOVERNANCE.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
 Distributed under the [Apache 2.0 licence](LICENSE). No native token or payment mechanism is required.
 
@@ -188,6 +217,6 @@ Distributed under the [Apache 2.0 licence](LICENSE). No native token or payment 
 
 The nine-view workspace adds a live reference dashboard, local wallet-account selection, cross-curve artifact inspection, local indexed history, and privacy controls. See [workspace guide](docs/workspace.md) for the optional same-origin server and precise limitations.
 
-### Core V2: verified BLS Testnet workflow
+## Core V2: verified BLS Testnet workflow
 
 A genuine Atlas16 threshold proof was certified on Stellar Testnet, then accepted by a separate pinned-policy consumer contract. Replay and wrong-subject attempts were rejected; revocation subsequently denied the consumer. See the [live exercise](docs/bls-testnet.md), [receipts](docs/deployments/bls-testnet.json), and [public proof](tools/verify/fixtures/bls-atlas16/vector.json). Development setup, synthetic data, historical revoked certificate. No production trust or Mainnet support.

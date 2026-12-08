@@ -17,12 +17,18 @@ Read [README](README.md), [product](PRODUCT.md), [architecture](docs/architectur
 7. Submit a PR against main with a concise technical explanation, linked issue, tests, migration implications and limitations.
 8. Address review comments. Maintainers integrate passing, reviewed changes according to repository permissions and required checks.
 
+## Issue triage and ownership
+
+Use the [active backlog](https://github.com/Zyronix-protocol/Zyronix/issues?q=is%3Aissue%20is%3Aopen). Read issue comments, related changes and dependencies before starting. Comment with the scope and test plan; do not claim an issue exclusively without maintainer agreement. Maintainers use enhancement, bug, documentation, accessibility and help wanted labels according to the work; help wanted is not a skill-level guarantee. Reserve good first issue for genuinely bounded, low-risk starter work. New issues need concrete behavior, relevant files, dependencies, measurable acceptance criteria and security/privacy considerations. Avoid duplicates, fake contribution metrics and public disclosure of vulnerabilities.
+
+Core V2 contributor entry points: SDK #18; challenge/archival #19; provenance #20; indexer #21; workspace #22; authentication #23; passports #24; delegation #25; inference #26; browser testing #27; release #28; documentation #29. See the linked tracks in [README.md](README.md#find-your-contribution-track).
+
 ## Choose a contribution track
 
 | Track | Starting points | Evidence expected |
 | --- | --- | --- |
-| Stellar / Rust | contracts/zyronix, crates/sdk | Auth, malformed inputs, replay, cross-contract policy tests, actual WASM build |
-| ZK / cryptography | crates/prover, tools/verify, tools/provenance | Exact relation, field bounds, canonical vectors, independent verification, setup assumptions |
+| Stellar / Rust | contracts/zyronix, experiments/bls12-381, crates/sdk | Auth, malformed inputs, replay, cross-contract policy tests, actual WASM build |
+| ZK / cryptography | crates/prover, experiments/bls12-381/prover, tools/verify, tools/provenance | Exact relation, field bounds, canonical vectors, independent verification, setup assumptions |
 | ML | tools/ml, examples/ml | Determinism, holdout separation, integer-domain constraints, diagnostic-versus-proven distinction |
 | Python and API | sdk/python, services/indexer, scripts | Input validation, rollback, continuity, bounded pagination, errors |
 | TypeScript | sdk/typescript, cli, explorer | Wire compatibility, unsigned transaction correctness, simulation errors, explicit subject |
@@ -35,6 +41,10 @@ Read [README](README.md), [product](PRODUCT.md), [architecture](docs/architectur
 Use the complete test matrix in [README](README.md). For ML changes run the Python ML suite and the fresh Rust proof smoke script. For Groth16 changes run the Rust workspace tests, independent verifier suite and fresh proof pipeline. For manifest changes run the provenance suite and the smoke script. For storage operations run receipt-derived XDR and TTL tests. For explorer changes run TypeScript and verdict tests and build the combined site.
 
 Test the exact network/protocol context for contract changes. A local host test is not evidence of live Testnet deployment. A changed public score or nonce must never pass just because the proof deserializes.
+
+## Core V2 test workflow
+
+The BLS experiment is a separate Cargo workspace. From `experiments/bls12-381`, run the pinned CI commands relevant to your change, including `cargo test --locked -p zyronix-bls-prover`, `cargo test --locked --test certification`, `cargo test --locked --test challenge`, `cargo test --locked --test policy_gate`, `cargo build --locked --release --target wasm32v1-none --lib`, and the independent verifier smoke pipeline in its README. Use the exact commands in `.github/workflows/ci.yml` for release-WASM tests. Do not remove v1 tests or Mainnet restrictions. For live deployments use the [Testnet reproduction guide](docs/bls-testnet.md); explicit Testnet writes must use a fresh test signer or an authorized test account. Local host results and simulations are not live receipts.
 
 ## Cryptographic change checklist
 
@@ -56,6 +66,14 @@ Report vulnerabilities using [SECURITY.md](SECURITY.md). Do not test against an 
 ## Commit and PR quality
 
 Use scoped conventional messages such as feat(prover), fix(contract), test(verify), docs(usage). Include a clear reason for the change; avoid meaningless commits, duplicated issues and formatting unrelated code. The PR template requests the actual tests, scope, trust impact and compatibility. For significant decisions, document an architecture decision and link it to the issue.
+
+## Pull request acceptance
+
+- Link the issue using `Refs #N` unless all acceptance criteria are demonstrably met; only then use `Closes #N`.
+- Provide implementation summary, exact source revision, commands and results, negative tests, user-facing changes, privacy/security and migration effects, and remaining limitations.
+- Keep scoped branches and preserve history. New protocol relations need versioned ABI/wire semantics, independent verification and resource evidence. Never equate supplied-key proof validity with trusted certification.
+- UI/backend changes need loading, empty, error, authorization and accessibility tests; test against real artifacts and distinguish mocks from network evidence.
+- Do not merge failing required checks or bypass repository protections. Specialist review is expected for security-critical changes; passing CI is not an audit.
 
 ## Review and governance
 

@@ -79,7 +79,7 @@ See [development status](docs/DEVELOPMENT_STATUS.md) for actual evidence rather 
 
 ## Product boundaries
 
-The current product supports a four-row binary reference circuit. It does not prove arbitrary neural networks, LLM responses, medical or financial validity, fairness, live agent execution, two-party privacy or truthful source data. No wallet, token, swap, escrow or payment product is planned. Generalized ML and agent capabilities must be earned through reviewed circuits and integrations.
+The current product supports a four-row binary reference circuit and an isolated BLS12-381 Core V2 Atlas16 threshold relation with actual Testnet certification, a separate policy consumer and local-host challenge lifecycle tests. Agent passports, scoped delegation, verified runtime inference and organization authentication remain targets. See [Core V2 evidence](docs/bls-testnet.md). It does not prove arbitrary neural networks, LLM responses, medical or financial validity, fairness, live agent execution, two-party privacy or truthful source data. No wallet, token, swap, escrow or payment product is planned. Generalized ML and agent capabilities must be earned through reviewed circuits and integrations.
 
 ## Success metrics
 
