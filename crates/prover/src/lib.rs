@@ -21,6 +21,7 @@ use serde::{Deserialize, Serialize};
 pub mod atlas;
 mod fingerprint;
 mod key_codec;
+pub mod public_artifacts;
 mod wire_verifier;
 
 pub use fingerprint::{constraint_fingerprint, ConstraintFingerprint};

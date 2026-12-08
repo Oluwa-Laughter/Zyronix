@@ -40,6 +40,8 @@ fn canonical<const N: usize>(p: &BytesN<N>) -> bool {
 }
 
 mod registry;
+mod challenge;
+pub use challenge::{Challenge, ChallengeConfig, ChallengeError, ChallengePhase, ChallengeSubmission};
 pub use registry::{Admission, Certificate, Policy, RegistryError, Relation};
 
 #[contract]
@@ -60,6 +62,18 @@ impl BlsVerifier {
     pub fn publish_policy(env: Env, policy: Policy) -> Result<BytesN<32>, RegistryError> { registry::publish_policy(&env, policy) }
     pub fn policy(env: Env, id: BytesN<32>) -> Option<Policy> { registry::policy(&env, &id) }
     pub fn satisfies(env: Env, policy: BytesN<32>, cert: BytesN<32>, subject: Address) -> bool { registry::satisfies(&env, policy, cert, subject) }
+
+    /// Commit-before-reveal benchmark challenge. See challenge module for timing semantics.
+    pub fn challenge_create(env: Env, config: ChallengeConfig) -> Result<BytesN<32>, ChallengeError> { challenge::create(&env, config) }
+    pub fn challenge_get(env: Env, id: BytesN<32>) -> Option<Challenge> { challenge::get(&env, &id) }
+    pub fn challenge_commit(env: Env, id: BytesN<32>, subject: Address, model: U256) -> Result<(), ChallengeError> { challenge::commit(&env, id, subject, model) }
+    pub fn challenge_model(env: Env, id: BytesN<32>, subject: Address) -> Option<U256> { challenge::model(&env, &id, &subject) }
+    pub fn challenge_reveal(env: Env, id: BytesN<32>, benchmark: U256, opening: BytesN<32>) -> Result<(), ChallengeError> { challenge::reveal(&env, id, benchmark, opening) }
+    pub fn challenge_cancel(env: Env, id: BytesN<32>) -> Result<(), ChallengeError> { challenge::cancel(&env, id) }
+    pub fn challenge_finish(env: Env, id: BytesN<32>) -> Result<ChallengePhase, ChallengeError> { challenge::finish(&env, id) }
+    pub fn challenge_nonce(env: Env, id: BytesN<32>, subject: Address) -> BytesN<32> { challenge::nonce(&env, id, subject) }
+    pub fn challenge_submit(env: Env, id: BytesN<32>, profile: BytesN<32>, subject: Address, metric: u32, evidence: U256, proof: Proof) -> Result<BytesN<32>, ChallengeError> { challenge::submit(&env, id, profile, subject, metric, evidence, proof) }
+    pub fn challenge_result(env: Env, id: BytesN<32>, subject: Address) -> Option<ChallengeSubmission> { challenge::result(&env, &id, &subject) }
 
     /// Public inputs: model commitment, benchmark commitment, context, exact count, evidence.
     /// Caller supplies key: acceptance is mathematical only, never authority.

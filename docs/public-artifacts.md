@@ -32,3 +32,9 @@ Python (after installing sdk/python):
 Both return scope, curve, relation, benchmarkRows, metric and publicInputs. The five canonical scalar strings are ordered model, benchmark, context, score-or-threshold, evidence. Errors reject rather than coerce. Inputs should be bounded, duplicate-key-rejecting JSON-decoded objects from the caller; these APIs are not raw JSON parsers. Use integer JSON tokens for metric values (JavaScript cannot distinguish integral floating syntax after decoding).
 
 Actual proof verification must follow with the appropriate cryptographic implementation, using an independently authenticated verification key. Actual authorization additionally requires the trusted contract, network, subject, profile and policy. See [protocol reference](protocol-reference.md) and [threat model](security/threat-model.md).
+
+## Rust CLI
+
+    cargo run --locked -p zyronix-prover -- inspect-public atlas16-threshold-v1 package.json
+
+The public artifact module exposes the same structural preflight in Rust. The CLI accepts a bounded JSON envelope (128 KiB); like the JavaScript object API, JSON parsing does not separately reject duplicate fields. It reports encoding_only, not proof validity, and requires the expected relation from external configuration. Existing real BN254 reference and Atlas16 vectors are included in the Rust tests. Genuine BLS vectors must be generated and checked as part of the integrated replacement-curve workflow.
