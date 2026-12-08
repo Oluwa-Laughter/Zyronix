@@ -2,6 +2,8 @@
 
 ## Unreleased — experimental development
 
+- Add cross-language public proof package preflight with explicit curve/relation, metric bounds and canonical wire encodings. Structural inspection only; no new certification capability.
+
 - Replaced the documentation-first homepage with a verification workspace that generates Groth16 evaluation proofs locally, prepares Testnet certification with Freighter, checks subject-bound certificates and navigates the registry.
 
 - Added two-step administrator handover, immutable policy versions, and related SDK and CLI methods while preserving the existing mutable policy interface.

@@ -274,3 +274,6 @@ export class ZyronixClient {
     return this.contract.call("disable_profile", id(profile));
   }
 }
+
+export { inspectPublicProof } from "./artifacts.js";
+export type { PublicRelation } from "./artifacts.js";

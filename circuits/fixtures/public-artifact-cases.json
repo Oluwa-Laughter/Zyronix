@@ -1,0 +1,6 @@
+[
+  {"curve":"bn254","relation":"bn254-reference-exact-v1","rows":4,"metric":"score","width":32},
+  {"curve":"bn254","relation":"atlas16-threshold-v1","rows":16,"metric":"minimum_correct","width":32},
+  {"curve":"bls12-381","relation":"bls-reference-exact-v1","rows":4,"metric":"score","width":48},
+  {"curve":"bls12-381","relation":"atlas16-bls12-381-threshold-v1","rows":16,"metric":"minimum_correct","width":48}
+]
