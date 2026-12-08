@@ -183,3 +183,7 @@ Read [privacy boundaries](docs/privacy.md), [protocol reference](docs/protocol-r
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md), choose an actionable [issue](https://github.com/Zyronix-protocol/Zyronix/issues), and submit tested changes. The project welcomes cryptography, Stellar, ML, developer tooling, UI, security, testing and documentation contributors. Use [ROADMAP.md](ROADMAP.md) for acceptance criteria and [development status](docs/DEVELOPMENT_STATUS.md) for actual progress.
 
 Distributed under the [Apache 2.0 licence](LICENSE). No native token or payment mechanism is required.
+
+### Expanded developer workspace
+
+The nine-view workspace adds a live reference dashboard, local wallet-account selection, cross-curve artifact inspection, local indexed history, and privacy controls. See [workspace guide](docs/workspace.md) for the optional same-origin server and precise limitations.

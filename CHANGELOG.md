@@ -31,3 +31,5 @@
 - Recorded live Testnet certification event and storage observations.
 
 This changelog describes repository development, not a published production release. See [development status](docs/DEVELOPMENT_STATUS.md) and GitHub commits for evidence.
+
+- Expand the browser workspace with live dashboard, wallet access, artifact inspection, index history and local privacy controls; optional loopback same-origin backend.

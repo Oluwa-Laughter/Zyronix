@@ -112,3 +112,8 @@ input::file-selector-button { color: var(--text); background: #262933; border: 1
   .footer nav { margin-inline: -.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+
+.event-list { padding-left: 1.4rem; margin: 1rem 0; display: grid; gap: .85rem; overflow-wrap: anywhere; }
+.event-list li { border-bottom: 1px solid var(--line); padding-bottom: .65rem; font-size: .85rem; }
+.topbar nav { justify-content: center; }
+@media (max-width: 1050px) { .topbar { flex-wrap: wrap; padding-block: .85rem; gap: .6rem; } .topbar nav { order: 3; width: 100%; justify-content: flex-start; } }

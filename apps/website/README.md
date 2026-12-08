@@ -25,3 +25,7 @@ Serve `dist/site` over HTTPS or at localhost. The static build bundles the pinne
 - **Registry.** Read on-chain models, benchmarks, profiles and current policies. Follow profile links to its model and benchmark.
 
 Use synthetic data on Testnet. The curve advisory and production assumptions are documented in [ADR 0001](../../docs/adr/0001-bn254-demo-scope.md).
+
+## Expanded workspace
+
+See [workspace guide](../../docs/workspace.md) for dashboard, account, local artifacts, privacy and indexed history. The local combined server enables history; the static site alone does not include an index API.

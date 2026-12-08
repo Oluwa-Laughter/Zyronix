@@ -38,3 +38,5 @@ A guide for model developers, protocol engineers, Stellar integrators, contribut
 Implementation claims must link to source and executed tests. Deployment claims must link to receipts and actual transactions. Research proposals are not implemented features. The chain is authoritative only for the pinned verifier and current state; the history index is an auxiliary read model.
 
 - [Public proof package preflight](public-artifacts.md): versioned cross-language encoding and metric inspection, not a cryptographic trust check.
+
+- [Developer workspace](workspace.md): nine routes, wallet access, live dashboard, local proof inspection and same-origin history.

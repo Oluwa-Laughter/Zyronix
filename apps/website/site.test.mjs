@@ -5,11 +5,11 @@ import assert from "node:assert/strict";
 const html = await readFile(new URL("index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("styles.css", import.meta.url), "utf8");
 
-test("product navigation has four unique, directly linked views", () => {
+test("product navigation has nine unique, directly linked views", () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length);
   for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
-  for (const route of ["overview", "studio", "verify", "registry"]) assert.ok(ids.includes(route));
+  for (const route of ["overview", "studio", "verify", "registry", "dashboard", "artifacts", "history", "account", "privacy"]) assert.ok(ids.includes(route));
   assert.match(html, /data-run-sample/);
   assert.match(html, /href="\.\/explorer\/"/);
 });
@@ -30,4 +30,11 @@ test("local proving, signing and the Testnet scope are explicit", () => {
   assert.match(html, /bn254-security-warning/);
   assert.match(html, /Testnet can reset/);
   assert.doesNotMatch(html, /production-ready/i);
+});
+
+test("new pages do not imply authorization or login", () => {
+  assert.match(html, /Structural checks are not cryptographic verification or authorization/);
+  assert.match(html, /not a server login/);
+  assert.match(html, /History is never an authorization oracle/);
+  assert.match(html, /does not erase browser memory securely/);
 });
