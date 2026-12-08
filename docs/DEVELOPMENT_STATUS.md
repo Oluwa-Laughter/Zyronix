@@ -1,4 +1,4 @@
-# Development status — 2026-12-07
+# Development status — 2026-12-08
 
 ## Current implementation and evidence
 
@@ -87,3 +87,7 @@ PR #11 merged the CI-validated experimental BLS12-381 supplied-key reference ver
 ## Rust public artifact preflight
 
 Added Rust parity with the TypeScript and Python structural inspectors and the bounded inspect-public CLI. Four isolated Rust tests passed on LAUGHTER; integration includes real BN254 vectors and CI. The wallet test fixture now uses a fixed time bound so it tests exact transaction identity independently of the system clock. These are structural checks, never authorization.
+
+## Core V2 live BLS certification and capability consumer
+
+PR #13 merged shared native BLS verification and admitted-key certification after both CI runs passed. PR #14 merged the Rust artifact inspector; PR #16 merged the downstream capability gate, and PR #15 merged benchmark challenges with exact-Testnet registry mutations. On December 8, a faucet-funded ephemeral Testnet account deployed the earlier merged Core V2 issuer and gate (source c0f9b2c, Rust 1.97.1). Nine successful transactions included issuance at ledger 6139769, downstream submission at 6139773 and revocation at 6139774. Altered threshold, wrong subject, certificate replay, action replay and post-revocation access were denied. The public proof independently passed py_ecc. [Receipt](deployments/bls-testnet.json), [vector](../tools/verify/fixtures/bls-atlas16/vector.json), [reproduction](bls-testnet.md). The receipt is historical; its certificate is deliberately revoked. No production setup, independent security audit, Mainnet deployment or live challenge deployment. The new challenge source tightens the registry to exact Testnet, but the recorded earlier issuer build only denies Mainnet. Current live deployment is not the latest challenge contract.

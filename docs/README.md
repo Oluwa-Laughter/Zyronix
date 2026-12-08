@@ -40,3 +40,7 @@ Implementation claims must link to source and executed tests. Deployment claims 
 - [Public proof package preflight](public-artifacts.md): versioned cross-language encoding and metric inspection, not a cryptographic trust check.
 
 - [Developer workspace](workspace.md): nine routes, wallet access, live dashboard, local proof inspection and same-origin history.
+
+- [BLS Testnet exercise](bls-testnet.md): live proof issuance, downstream write, deliberate revocation and reproducibility.
+- [Benchmark challenges](challenges-v2.md): commit-before-reveal lifecycle and scope.
+- [Capability gate](capability-gate.md): pinned-policy consumer and resource tests.

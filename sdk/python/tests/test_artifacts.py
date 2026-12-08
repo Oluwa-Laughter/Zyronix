@@ -52,6 +52,12 @@ class Tests(unittest.TestCase):
         p=sample(c);p["key"]["ic"].pop()
         with self.assertRaises(ValueError): inspect_public_proof(p,c["relation"])
 
+    def test_genuine_bls_testnet_vector(self):
+        p = json.loads((ROOT / "tools/verify/fixtures/bls-atlas16/vector.json").read_text())
+        result = inspect_public_proof(p, "atlas16-bls12-381-threshold-v1")
+        self.assertEqual(result["scope"], "encoding_only")
+        self.assertEqual(result["publicInputs"][3], f"{12:064x}")
+
     def test_existing_bn254_public_vectors(self):
         for c, folder in zip(CASES[:2], ("fixtures","fixtures/atlas16")):
             base=ROOT/"tools/verify"/folder

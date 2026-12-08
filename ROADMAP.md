@@ -30,3 +30,7 @@ Atlas progress: [Atlas16](docs/atlas.md) now proves a private correct count meet
 ## Production proof curve
 
 The 6 December 2026 BN254 advisory makes a reviewed alternative curve and new proof artifacts prerequisites for production trust. Evaluate Stellar CAP-0059 BLS12-381 with a separately versioned ABI, independent fixtures, resource measurements and reviewed setup procedures. See [ADR 0001](docs/adr/0001-bn254-demo-scope.md).
+
+## Core V2 progress
+
+Shared BLS12-381 verification and admitted-key certification, pinned downstream capability gate, and benchmark challenge lifecycle are merged. The [live BLS exercise](docs/bls-testnet.md) confirms Testnet certification, a distinct consumer write and revocation denial. The live receipt is for the earlier merged source, not the later challenge contract. Remaining gates include setup/circuit independent review, live challenge and archival exercises, full versioned BLS SDK write flows, agent registry/passports, reviewed authentication, larger AI relations and runtime inference. Keep issues open until all relevant acceptance criteria are met.

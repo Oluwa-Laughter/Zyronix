@@ -38,3 +38,5 @@ Actual proof verification must follow with the appropriate cryptographic impleme
     cargo run --locked -p zyronix-prover -- inspect-public atlas16-threshold-v1 package.json
 
 The public artifact module exposes the same structural preflight in Rust. The CLI accepts a bounded JSON envelope (128 KiB); like the JavaScript object API, JSON parsing does not separately reject duplicate fields. It reports encoding_only, not proof validity, and requires the expected relation from external configuration. Existing real BN254 reference and Atlas16 vectors are included in the Rust tests. Genuine BLS vectors must be generated and checked as part of the integrated replacement-curve workflow.
+
+A genuine BLS Atlas16 public envelope from the live Testnet exercise is retained at [bls-atlas16/vector.json](../tools/verify/fixtures/bls-atlas16/vector.json). It is a development-key fixture, not a production trust root. Rust, Python and TypeScript test its encoding and input order. The independent experimental verifier checks the actual pairing separately.

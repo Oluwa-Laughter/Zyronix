@@ -197,6 +197,17 @@ mod public_vectors {
     use super::*;
 
     #[test]
+    fn genuine_bls_testnet_vector() {
+        let package: Value = serde_json::from_str(include_str!(
+            "../../../tools/verify/fixtures/bls-atlas16/vector.json"
+        ))
+        .unwrap();
+        let result = inspect_public_proof(&package, "atlas16-bls12-381-threshold-v1").unwrap();
+        assert_eq!(result["scope"], "encoding_only");
+        assert_eq!(result["publicInputs"][3], format!("{:064x}", 12));
+    }
+
+    #[test]
     fn existing_bn254_vectors() {
         for (relation, key, evaluation) in [
             (

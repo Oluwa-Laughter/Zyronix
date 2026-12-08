@@ -23,3 +23,5 @@ Zyronix is Stellar-native zero-knowledge ML verification infrastructure, not a p
 - BN254 is for synthetic demonstrations after the December 2026 curve advisory. Keep its Stellar Mainnet guard and require an independently reviewed alternative for production. Read docs/security/threat-model.md.
 
 - Maintain the three-stage trust distinction: encoding inspection, supplied-key mathematical verification, and live pinned on-chain policy authorization. Never derive an expected relation from the untrusted artifact itself. Keep the BLS workspace isolated until its integrated CI and security gates pass.
+
+- Core V2 has an experimental admitted-key registry and pinned capability consumer. Read docs/bls-testnet.md, docs/challenges-v2.md and docs/capability-gate.md. The historic deployed issuer predates the exact-Testnet challenge guard. Never treat development setup digests as reviewed ceremony attestations. Keep the v1 and v2 ABI/relations distinct.

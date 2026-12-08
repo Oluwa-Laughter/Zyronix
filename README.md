@@ -187,3 +187,7 @@ Distributed under the [Apache 2.0 licence](LICENSE). No native token or payment 
 ### Expanded developer workspace
 
 The nine-view workspace adds a live reference dashboard, local wallet-account selection, cross-curve artifact inspection, local indexed history, and privacy controls. See [workspace guide](docs/workspace.md) for the optional same-origin server and precise limitations.
+
+### Core V2: verified BLS Testnet workflow
+
+A genuine Atlas16 threshold proof was certified on Stellar Testnet, then accepted by a separate pinned-policy consumer contract. Replay and wrong-subject attempts were rejected; revocation subsequently denied the consumer. See the [live exercise](docs/bls-testnet.md), [receipts](docs/deployments/bls-testnet.json), and [public proof](tools/verify/fixtures/bls-atlas16/vector.json). Development setup, synthetic data, historical revoked certificate. No production trust or Mainnet support.

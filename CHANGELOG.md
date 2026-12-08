@@ -35,3 +35,5 @@ This changelog describes repository development, not a published production rele
 - Expand the browser workspace with live dashboard, wallet access, artifact inspection, index history and local privacy controls; optional loopback same-origin backend.
 
 - Add Rust public artifact inspection and a bounded CLI; fix a clock-dependent wallet signature regression fixture.
+
+- Record genuine BLS Atlas16 Testnet certification, pinned consumer action and revocation receipts; add reproducible synthetic demo and genuine public proof fixture across languages.

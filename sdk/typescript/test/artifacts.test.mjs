@@ -36,3 +36,10 @@ test("existing BN254 public vectors",()=>{
     assert.equal(result.publicInputs[3],h(evaluation[c.metric]));
   }
 });
+
+test("genuine BLS Testnet vector", () => {
+  const p=JSON.parse(readFileSync(new URL("../../../tools/verify/fixtures/bls-atlas16/vector.json",import.meta.url)));
+  const result=inspectPublicProof(p,"atlas16-bls12-381-threshold-v1");
+  assert.equal(result.scope,"encoding_only");
+  assert.equal(result.publicInputs[3],h(12));
+});

@@ -1,0 +1,104 @@
+{
+  "scope": "synthetic_development_setup",
+  "network": "testnet",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "source": "GANPGSOULCHW74ZYATPURXEFPQA6LEFBIQUSWLRYLOT6Y4NICTKZ6PJJ",
+  "source_commit": "c0f9b2c248a5a867146b4d417e8ca4edbbd07f88",
+  "relation": "atlas16-bls12-381-threshold-v1",
+  "transactions": {
+    "upload": {
+      "hash": "fef10ab6e2d50ac77bc55899e89615400a1e67bdbf8f28b5edf2348d0a6947a7",
+      "ledger": 6139762,
+      "simulated_instructions": 28650820,
+      "max_fee_stroops": "66224796"
+    },
+    "deploy": {
+      "hash": "a660eff0a7e0dca156eea9fe120262b8196c3978848d25f6c7d2d9387b36cb22",
+      "ledger": 6139763,
+      "simulated_instructions": 1090052,
+      "max_fee_stroops": "56418"
+    },
+    "admit": {
+      "hash": "8af14bce912c5b218d8a3c986f5458824f4c11293494fdf20d38a92aa89b0cae",
+      "ledger": 6139764,
+      "simulated_instructions": 10299667,
+      "max_fee_stroops": "559096"
+    },
+    "certify": {
+      "hash": "e8da6aa02dafe9d120858a6ac88f7f19fb2f8845aa238ec48471bb773ef28989",
+      "ledger": 6139769,
+      "simulated_instructions": 67925472,
+      "max_fee_stroops": "159831"
+    },
+    "publish_policy": {
+      "hash": "7c2daa222e829514db0cfd6894c3f7b2ba0fa0393739f1906b3354d2d6308288",
+      "ledger": 6139770,
+      "simulated_instructions": 1010633,
+      "max_fee_stroops": "74699"
+    },
+    "gate_upload": {
+      "hash": "56365731675ac1662a09be9266a7cacb7ecd587502af9687ec87b97c2e6fa8e3",
+      "ledger": 6139771,
+      "simulated_instructions": 8632107,
+      "max_fee_stroops": "20868552"
+    },
+    "gate_deploy": {
+      "hash": "6e9eb5bddb0f106326e28dfc13af83a12f57c0f1a0912e736c7645d3a75a315f",
+      "ledger": 6139772,
+      "simulated_instructions": 828145,
+      "max_fee_stroops": "76770"
+    },
+    "gate_submit": {
+      "hash": "1ef5f3d3307060a2f265c2acf0b6e091eff6dd1b96044063a8bbbe01341eae4f",
+      "ledger": 6139773,
+      "simulated_instructions": 1735248,
+      "max_fee_stroops": "80822"
+    },
+    "revoke": {
+      "hash": "2c9e57d5d1072ea2178326b0104e2fde5267ab64275b7eeb577a3e435a422b56",
+      "ledger": 6139774,
+      "simulated_instructions": 822637,
+      "max_fee_stroops": "8882"
+    }
+  },
+  "completed": true,
+  "wasm_sha256": "9f590d14c7ad1f43317daf611ae76081abd352a2256e02a90013a44df1dfe773",
+  "wasm_bytes": 32764,
+  "circuit_digest": "7987757b3bd89d87aa6f4cb68f6577d7d57f10fe0158b85d89716d04ce6eb3c2",
+  "setup_digest": "e20e4a19533d7a4fd6f66accfeaf82028cd2606e5c50078537eec415e1faae57",
+  "setup_digest_definition": "SHA-256 of public verification-key JSON, not a ceremony attestation",
+  "contract": "CBXKFN3HMAAD45KUT7TFG7WDSOFHSWK5REZMOLGDYW4VIH62JUI4OJ4Q",
+  "profile": "11347fcd1f0acbb2888073993309342f5177afec2c9c32f4753307758344f86f",
+  "nonce": "e5498559fc700c786449472b4284b6c288a7035a6edd7a3cad3be2ee808809a1",
+  "altered_metric_rejected": true,
+  "certificate": "de23edf546fb1c612d5c7cdb25a6c35b84c73056d45a9d248c01e95fd1ae3dc7",
+  "replay_rejected": true,
+  "policy": "7c703d8285fa866df61a101bc3b7a028cb734a0524521b7b9b9067206335fc57",
+  "stored": {
+    "profile": "11347fcd1f0acbb2888073993309342f5177afec2c9c32f4753307758344f86f",
+    "subject": "GANPGSOULCHW74ZYATPURXEFPQA6LEFBIQUSWLRYLOT6Y4NICTKZ6PJJ",
+    "relation": [
+      "AtlasThreshold"
+    ],
+    "metric": 12,
+    "evidence": "246c9f6114671d33c20155f3e5b5de23868efea442af8b5891fcde9d3de41bb1",
+    "nonce": "e5498559fc700c786449472b4284b6c288a7035a6edd7a3cad3be2ee808809a1",
+    "issued_at": 6139769,
+    "revoked": false
+  },
+  "satisfied_before_revocation": true,
+  "wrong_subject_rejected": true,
+  "gate_wasm_sha256": "c526c02b909848fdcbac949d70f2eaa50fe590de13190180a6c783d2b0f833b4",
+  "gate_wasm_bytes": 8951,
+  "gate": "CCE5HIEUVJOTW2AEPMDROUU4LN45MPEWHDTNLGC3DCNWPGWCYRMFDEVZ",
+  "action": "6c38ddf02b9d708756138c43cfbe8820c1aa78e0e2ec5ba08a20d14e1c8b4d3a",
+  "gate_receipt": {
+    "certificate": "de23edf546fb1c612d5c7cdb25a6c35b84c73056d45a9d248c01e95fd1ae3dc7",
+    "accepted_at": 6139773
+  },
+  "gate_replay_rejected": true,
+  "revoked_denied": true,
+  "gate_revoked_denied": true,
+  "build_toolchain": "Rust 1.97.1, soroban-sdk 25.3.2, wasm32v1-none",
+  "independent_python_verified": true
+}
