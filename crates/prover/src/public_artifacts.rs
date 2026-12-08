@@ -212,8 +212,12 @@ mod public_vectors {
         ] {
             let evaluation: Value = serde_json::from_str(evaluation).unwrap();
             let key: Value = serde_json::from_str(key).unwrap();
-            let package = json!({"curve":"bn254","relation":relation,"key":key,"evaluation":evaluation});
-            assert_eq!(inspect_public_proof(&package, relation).unwrap()["scope"], "encoding_only");
+            let package =
+                json!({"curve":"bn254","relation":relation,"key":key,"evaluation":evaluation});
+            assert_eq!(
+                inspect_public_proof(&package, relation).unwrap()["scope"],
+                "encoding_only"
+            );
         }
     }
 }
