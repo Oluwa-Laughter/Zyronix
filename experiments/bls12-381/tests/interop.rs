@@ -71,6 +71,7 @@ fn release_wasm() {
     let wasm=std::fs::read(std::env::var("ZYRONIX_BLS_WASM").unwrap()).unwrap();
     let vector:support::Vector=serde_json::from_str(&std::fs::read_to_string(std::env::var("ZYRONIX_BLS_VECTOR").unwrap()).unwrap()).unwrap();
     env.cost_estimate().budget().reset_unlimited();
+    env.mock_all_auths_allowing_non_root_auth();
     let id=env.register(wasm.as_slice(),(&Address::generate(&env),));
     let client=BlsVerifierClient::new(&env,&id);
     let (key,proof,inputs)=artifacts(&env,&vector);
