@@ -2498,4 +2498,22 @@ dependencies = [
  "serde",
  "serde_json",
  "soroban-sdk",
+ "zyronix-bls-prover",
+]
+
+[[package]]
+name = "zyronix-bls-prover"
+version = "0.1.0"
+dependencies = [
+ "ark-bls12-381 0.5.0",
+ "ark-crypto-primitives",
+ "ark-ff 0.5.0",
+ "ark-groth16",
+ "ark-r1cs-std",
+ "ark-relations",
+ "ark-serialize 0.5.0",
+ "hex",
+ "rand",
+ "serde",
+ "serde_json",
 ]

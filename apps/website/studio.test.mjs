@@ -36,7 +36,7 @@ test("wallet signatures are accepted only for the exact prepared Testnet transac
   const draft = (destination) => new TransactionBuilder(new Account(subject.publicKey(), "1"), {
     fee: "100", networkPassphrase: Networks.TESTNET,
   }).addOperation(Operation.payment({ amount: "1", asset: Asset.native(), destination }))
-    .setTimeout(180).build();
+    .setTimebounds(0, 2_000_000_000).build();
   const prepared = draft(subject.publicKey());
   const signed = draft(subject.publicKey());
   signed.sign(subject);
