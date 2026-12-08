@@ -104,6 +104,7 @@ jobs:
       - run: cargo test --locked -p zyronix-bls-prover
       - run: cargo build --locked -p zyronix-bls-prover
       - run: bash atlas-smoke.sh target/debug/zyronix-bls-prover
+      - run: bash metrics-smoke.sh target/debug/zyronix-bls-prover
       - run: cargo test --locked --test atlas_interop
       - run: cargo test --locked --test certification
       - run: cargo test --locked --test challenge

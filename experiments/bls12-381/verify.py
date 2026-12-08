@@ -37,6 +37,8 @@ def g2(s):
 def verify(v, expected="bls-reference-exact-v1"):
     exact(v,("curve","relation","key","evaluation"))
     relations = {"bls-reference-exact-v1": ("score", 0, 4), "atlas16-bls12-381-threshold-v1": ("minimum_correct", 1, 16)}
+    for name in ("precision","recall","f1"):
+        relations[f"veil16-bls12-381-{name}-v1"]=("minimum_bps",1,10000)
     if expected not in relations or v["curve"]!="bls12-381" or v["relation"]!=expected:
         raise ValueError("wrong curve or relation")
     metric, lower, upper = relations[expected]

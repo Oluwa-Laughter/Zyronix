@@ -56,3 +56,7 @@ The experimental contract now requires an administrator at construction. Admissi
 ## Commit-before-reveal challenges (experimental)
 
 The BLS registry and challenge mutations now require the exact Stellar Testnet network ID (host tests emulate it). The general supplied-key mathematical verifier remains separate. See [challenge protocol](../../docs/challenges-v2.md) for seal construction, ledger windows, profile ownership, round nonces, cancellation, finalization and caveats. Run `cargo test --locked --test challenge`.
+
+## Veil16 metrics
+
+See [private metric thresholds](../../docs/veil-metrics.md) for separate precision, recall and F1 experimental relations. These are offline proofs only; existing certification accepts no such relation.
