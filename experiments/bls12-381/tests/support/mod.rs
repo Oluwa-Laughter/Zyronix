@@ -370,10 +370,21 @@ mod tests {
         let mut w=sample();
         w.model_salt=w.benchmark_salt.clone();
         assert!(BenchmarkCircuit::from_witness(&w,Fr::from(1u64)).is_err());
-        let mut c=BenchmarkCircuit::new([255,255,255,255],
+        let c=BenchmarkCircuit::new([255,255,255,255],
             [Row{features:[255,255],label:true};4],Fr::from(1u64),Fr::from(2u64),Fr::from(3u64));
         assert!(satisfied(c.clone()));
-        c.model_salt=Fr::from(0u64);
-        assert!(!satisfied(c));
+        // A zero or repeated salt cannot provide an inverse witness for
+        // enforce_not_equal. Synthesis rejection is a valid denial, as is an
+        // unsatisfied constraint system; unexpected errors still fail the test.
+        for bad_salt in [Fr::from(0u64), c.benchmark_salt] {
+            let mut bad = c.clone();
+            bad.model_salt = bad_salt;
+            let cs = ConstraintSystem::new_ref();
+            match bad.generate_constraints(cs.clone()) {
+                Err(SynthesisError::AssignmentMissing | SynthesisError::Unsatisfiable) => {},
+                Ok(()) => assert!(!cs.is_satisfied().unwrap()),
+                Err(other) => panic!("unexpected synthesis error: {other:?}"),
+            }
+        }
     }
 }
