@@ -83,3 +83,7 @@ Added TypeScript and Python structural validators with four explicitly selected 
 ## Developer workspace expansion
 
 PR #11 merged the CI-validated experimental BLS12-381 supplied-key reference verifier. Added dashboard, local wallet account, public artifact inspector, read-only history and privacy routes to the existing browser workspace. The optional loopback same-origin index API serves generated site assets without exposing the database. Automated source and API tests are included; integrated build and browser behavior require verification. No server login, new on-chain certification, public redeployment or production claims.
+
+## Rust public artifact preflight
+
+Added Rust parity with the TypeScript and Python structural inspectors and the bounded inspect-public CLI. Four isolated Rust tests passed on LAUGHTER; integration includes real BN254 vectors and CI. The wallet test fixture now uses a fixed time bound so it tests exact transaction identity independently of the system clock. These are structural checks, never authorization.

@@ -77,6 +77,14 @@ fn run() -> Result<(), Box<dyn Error>> {
                 )?)?
             );
         }
+        ["inspect-public", expected, package] => {
+            let value: serde_json::Value =
+                serde_json::from_slice(&read_bounded(package, DOCUMENT_LIMIT)?)?;
+            println!(
+                "{}",
+                zyronix_prover::public_artifacts::inspect_public_proof(&value, expected)?
+            );
+        }
         ["describe"] => {
             println!("{}", serde_json::to_string(&constraint_description()?)?);
         }
@@ -159,4 +167,4 @@ fn run() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-const USAGE: &str = "usage: zyronix-prover <describe | key-info KEY | atlas-describe | atlas-setup KEY | atlas-commitments WITNESS | atlas-prove KEY WITNESS CONTEXT_HEX MINIMUM | setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX | verify VK EVALUATION | ceremony --help>";
+const USAGE: &str = "usage: zyronix-prover <describe | inspect-public RELATION PACKAGE | key-info KEY | atlas-describe | atlas-setup KEY | atlas-commitments WITNESS | atlas-prove KEY WITNESS CONTEXT_HEX MINIMUM | setup KEY | demo-witness WITNESS | commitments WITNESS | prove KEY WITNESS CONTEXT_HEX | verify VK EVALUATION | ceremony --help>";

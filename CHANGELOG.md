@@ -33,3 +33,5 @@
 This changelog describes repository development, not a published production release. See [development status](docs/DEVELOPMENT_STATUS.md) and GitHub commits for evidence.
 
 - Expand the browser workspace with live dashboard, wallet access, artifact inspection, index history and local privacy controls; optional loopback same-origin backend.
+
+- Add Rust public artifact inspection and a bounded CLI; fix a clock-dependent wallet signature regression fixture.
