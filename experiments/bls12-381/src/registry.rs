@@ -76,9 +76,10 @@ pub struct RevokedV2 { #[topic] pub id: BytesN<32> }
 #[contractevent]
 pub struct PolicyPublished { #[topic] pub id: BytesN<32>, pub profile: BytesN<32> }
 
-fn allowed(env:&Env)->bool {
-    let public=Bytes::from_slice(env,b"Public Global Stellar Network ; September 2015");
-    env.ledger().network_id()!=env.crypto().sha256(&public).to_bytes()
+pub(crate) fn allowed(env:&Env)->bool {
+    // Exact Testnet identity; local host tests emulate the Testnet passphrase.
+    let testnet=Bytes::from_slice(env,b"Test SDF Network ; September 2015");
+    env.ledger().network_id()==env.crypto().sha256(&testnet).to_bytes()
 }
 fn require_network(env:&Env)->Result<(),RegistryError> {
     if allowed(env) { Ok(()) } else { Err(RegistryError::Network) }

@@ -52,3 +52,7 @@ No BLS certificate issuance or deployment is claimed. Issue #7 remains open for 
 The experimental contract now requires an administrator at construction. Admission pins a relation, both artifact owners, canonical commitments, nonzero circuit and setup digests, and the full validated verification key. The content-addressed profile is immutable and can be disabled. Certification requires subject authorization and a proof bound to the network, current contract, profile, subject and nonce via a canonical 248-bit context. Certificate identity prevents duplicate issuance for the same tuple. Content-addressed policies pin profile, minimum and ledger freshness; revocation and disabling fail closed. The threshold metric is a lower bound, never an exact score. Setup digests are declarations rather than verified ceremony transcripts, and admin/owners are trusted for correct key admission. No production or live deployment claim. Persistent storage/TTL recovery, admin rotation, complete metrics, audited key admission and independent review remain outstanding.
 
     cargo test --locked --test certification
+
+## Commit-before-reveal challenges (experimental)
+
+The BLS registry and challenge mutations now require the exact Stellar Testnet network ID (host tests emulate it). The general supplied-key mathematical verifier remains separate. See [challenge protocol](../../docs/challenges-v2.md) for seal construction, ledger windows, profile ownership, round nonces, cancellation, finalization and caveats. Run `cargo test --locked --test challenge`.

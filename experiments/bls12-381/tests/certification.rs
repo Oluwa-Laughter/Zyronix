@@ -7,7 +7,7 @@ fn scalar(e:&Env,s:&str)->U256{U256::from_be_bytes(e,&Bytes::from_slice(e,&hex::
 #[test]
 fn admitted_threshold_certificate_is_bound_and_revocable(){
     let mut e=Env::default();e.set_config(EnvTestConfig{capture_snapshot_at_drop:false});
-    e.ledger().set_protocol_version(25);e.ledger().set_network_id([0x33;32]);e.ledger().set_sequence_number(10);
+    e.ledger().set_protocol_version(25);e.ledger().set_network_id(e.crypto().sha256(&Bytes::from_slice(&e,b"Test SDF Network ; September 2015")).to_array());e.ledger().set_sequence_number(10);
     e.cost_estimate().budget().reset_unlimited();e.mock_all_auths();
     let admin=Address::generate(&e);let subject=Address::generate(&e);let other=Address::generate(&e);
     let id=e.register(BlsVerifier,(&admin,));let c=BlsVerifierClient::new(&e,&id);
