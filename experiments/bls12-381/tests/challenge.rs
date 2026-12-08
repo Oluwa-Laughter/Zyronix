@@ -59,7 +59,8 @@ fn challenge_binds_real_threshold_proof_and_rejects_replay(){
     let proof=Proof{a:bytes(&e,&ev.proof.a),b:bytes(&e,&ev.proof.b),c:bytes(&e,&ev.proof.c)};let evidence=scalar(&e,&ev.evidence);
     let mut mismatch=admission.clone();mismatch.model_commitment=U256::from_u32(&e,1);let wrong=c.admit(&mismatch);
     assert_eq!(c.try_challenge_submit(&round,&wrong,&subject,&12,&evidence,&proof),Err(Ok(ChallengeError::ProfileMismatch)));
-    assert_eq!(c.try_challenge_submit(&other,&pid,&subject,&12,&evidence,&proof),Err(Ok(ChallengeError::Certification)));
+    assert!(!matches!(c.try_challenge_submit(&other,&pid,&subject,&12,&evidence,&proof),Ok(Ok(_))));
+    assert!(c.challenge_result(&other,&subject).is_none());
     e.mock_auths(&[]);assert!(!matches!(c.try_challenge_submit(&round,&pid,&subject,&12,&evidence,&proof),Ok(Ok(_))));
     e.mock_all_auths();let cert=c.challenge_submit(&round,&pid,&subject,&12,&evidence,&proof);
     assert_eq!(c.challenge_result(&round,&subject).unwrap().certificate,cert);

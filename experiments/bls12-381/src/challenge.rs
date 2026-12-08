@@ -150,7 +150,9 @@ pub fn nonce(env: &Env, id: BytesN<32>, subject: Address) -> BytesN<32> {
         env.current_contract_address(),id,subject).to_xdr(env)).to_bytes()
 }
 pub fn submit(env: &Env, id: BytesN<32>, profile: BytesN<32>, subject: Address, metric: u32, evidence: U256, proof: Proof) -> Result<BytesN<32>, ChallengeError> {
-    network(env)?;subject.require_auth();
+    network(env)?;
+    // The registry's certify call requires subject authorization before writing either record.
+    // Avoid recording the same require_auth twice in a single root invocation.
     let round=get(env,&id).ok_or(ChallengeError::Missing)?;
     if round.phase!=ChallengePhase::Revealed {return Err(ChallengeError::Phase);}
     let now=env.ledger().sequence();
