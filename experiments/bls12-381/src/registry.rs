@@ -49,10 +49,13 @@ pub struct Policy {
 }
 
 #[contracttype]
+#[derive(Clone)]
+struct StoredProfile { admission: Admission, active: bool }
+
+#[contracttype]
 enum Storage {
     Admin,
     Profile(BytesN<32>),
-    Disabled(BytesN<32>),
     Certificate(BytesN<32>),
     Policy(BytesN<32>),
 }
@@ -92,10 +95,9 @@ fn nonzero(value:&BytesN<32>)->bool { value.to_array().iter().any(|x|*x!=0) }
 fn fresh(env:&Env,k:&Storage)->Result<(),RegistryError> {
     if env.storage().persistent().has(k) { Err(RegistryError::Duplicate) } else { Ok(()) }
 }
-pub fn profile(env:&Env,id:&BytesN<32>)->Option<Admission> { env.storage().persistent().get(&Storage::Profile(id.clone())) }
-pub fn active(env:&Env,id:&BytesN<32>)->bool {
-    allowed(env) && profile(env,id).is_some() && !env.storage().persistent().has(&Storage::Disabled(id.clone()))
-}
+fn stored(env:&Env,id:&BytesN<32>)->Option<StoredProfile> { env.storage().persistent().get(&Storage::Profile(id.clone())) }
+pub fn profile(env:&Env,id:&BytesN<32>)->Option<Admission> { stored(env,id).map(|p|p.admission) }
+pub fn active(env:&Env,id:&BytesN<32>)->bool { allowed(env) && stored(env,id).is_some_and(|p|p.active) }
 pub fn admit(env:&Env,p:Admission)->Result<BytesN<32>,RegistryError> {
     require_network(env)?;
     admin(env)?;
@@ -113,15 +115,15 @@ pub fn admit(env:&Env,p:Admission)->Result<BytesN<32>,RegistryError> {
     }
     let id=env.crypto().sha256(&(symbol_short!("ZPROFV2"),p.clone()).to_xdr(env)).to_bytes();
     let k=Storage::Profile(id.clone());fresh(env,&k)?;
-    env.storage().persistent().set(&k,&p);
+    env.storage().persistent().set(&k,&StoredProfile{admission:p.clone(),active:true});
     ProfileAdmitted{id:id.clone(),relation:p.relation}.publish(env);
     Ok(id)
 }
 pub fn disable(env:&Env,id:BytesN<32>)->Result<(),RegistryError>{
     require_network(env)?;admin(env)?;
-    if profile(env,&id).is_none(){return Err(RegistryError::Missing);}
-    env.storage().persistent().set(&Storage::Disabled(id.clone()),&true);
-    ProfileDisabled{id}.publish(env);Ok(())
+    let mut p=stored(env,&id).ok_or(RegistryError::Missing)?;
+    if p.active {p.active=false;env.storage().persistent().set(&Storage::Profile(id.clone()),&p);ProfileDisabled{id}.publish(env);}
+    Ok(())
 }
 pub fn context(env:&Env,id:BytesN<32>,subject:Address,nonce:BytesN<32>)->U256{
     let mut digest=env.crypto().sha256(&(symbol_short!("ZYRONIX2"),env.ledger().network_id(),
